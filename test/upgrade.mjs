@@ -20,5 +20,6 @@ for (const time of [1, 2]) {
   await page.waitForSelector(`text=Version ${version}`, { timeout: 60000 })
   console.log(`ok: ${old} to ${version}, open ${time}, window buttons built in: ${await page.evaluate(() => !!navigator.windowControlsOverlay?.visible)}, asks to reopen: ${await page.locator('text=One more step').count() > 0}`)
   if (time === 2) { assert.equal(await page.evaluate(() => navigator.windowControlsOverlay.visible), true); assert.equal(await page.locator('text=One more step').count(), 0) }
+  if (time === 2 && process.platform === 'win32') { assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()), true); console.log('ok: opens maximised') }
   await app.close()
 }
