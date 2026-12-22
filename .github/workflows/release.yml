@@ -1,0 +1,53 @@
+# Builds and tests the Windows app, then publishes it when package.json has a new version number.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm run build
+      - run: node desktop/make-update.mjs
+      - run: node desktop/install.mjs pack
+      - name: Build the installer
+        run: |
+          [ -f "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress
+          cd desktop
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/NSIS/makensis.exe" /V2 /DVERSION=${{ steps.v.outputs.version }} "/DSRC=..\\dist\\Aruld Stats-win32-x64" "/DOUT=..\\release\\Aruld-Stats-Setup.exe" installer.nsi
+      - name: Install it and try it out
+        shell: pwsh
+        run: |
+          Start-Process -Wait "release\Aruld-Stats-Setup.exe" -ArgumentList "/S"
+          $app = "$env:LOCALAPPDATA\Programs\Aruld Stats"
+          if (!(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Aruld Stats.lnk")) { throw "No desktop shortcut" }
+          npm i --no-save --no-audit playwright@1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node test/smoke.mjs "$app\Aruld Stats.exe" "$app\resources\app"
+          exit $LASTEXITCODE
+      - name: Publish if this version is new
+        if: github.ref == 'refs/heads/main'
+        run: |
+          V="v${{ steps.v.outputs.version }}"
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V is already out"; exit 0; fi
+          gh release create "$V" release/Aruld-Stats-Setup.exe release/aruld-stats-update.zip release/latest.json --target "$GITHUB_SHA" --title "Aruld Stats ${V#v}" --notes-file RELEASE_NOTES.md

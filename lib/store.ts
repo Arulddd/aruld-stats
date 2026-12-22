@@ -1,0 +1,76 @@
+// Your matches live in one file in your user folder, outside the app, so updating the app never touches them.
+import { randomUUID } from 'node:crypto'
+import { copyFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import path from 'node:path'
+import { Match, MODE_KEYS, Player, STAT_KEYS, bareName, blankPlayer } from './types'
+
+const dir = process.env.STATS_DIR || path.join(homedir(), 'AruldStats')
+const file = path.join(dir, 'matches.json'), backup = path.join(dir, 'matches.backup.json')
+
+export async function all(): Promise<Match[]> {
+  let raw: string
+  try { raw = await readFile(file, 'utf8') } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw e
+  }
+  try {
+    const list = JSON.parse(raw)
+    if (Array.isArray(list)) return list
+  } catch {}
+  throw new Error(`Your saved matches file is damaged. Nothing has been overwritten. Replace ${file} with matches.backup.json from the same folder.`)
+}
+async function write(list: Match[]) {
+  await mkdir(dir, { recursive: true })
+  const tmp = file + '.tmp', h = await open(tmp, 'w')
+  try { await h.writeFile(JSON.stringify(list, null, 1)); await h.sync() } finally { await h.close() }
+  await copyFile(file, backup).catch(e => { if (e.code !== 'ENOENT') throw e })
+  await rename(tmp, file)
+}
+let queue: Promise<unknown> = Promise.resolve()
+function change<T>(fn: (list: Match[]) => { list: Match[]; out: T }): Promise<T> {
+  const job = queue.then(async () => { const r = fn(await all()); await write(r.list); return r.out })
+  queue = job.catch(() => {})
+  return job
+}
+
+/** The player's in-game name: what they entered, or the one this copy was made for, or null. */
+const settings = path.join(dir, 'settings.json')
+export async function player(): Promise<string | null> {
+  try { return text(JSON.parse(await readFile(settings, 'utf8')).player, 40) } catch { return text(process.env.STATS_PLAYER, 40) }
+}
+export async function setPlayer(v: unknown) {
+  const name = text(typeof v === 'string' ? bareName(v) : v, 40)
+  if (!name) throw new TypeError('Enter your in-game name.')
+  await mkdir(dir, { recursive: true })
+  await writeFile(settings + '.tmp', JSON.stringify({ player: name }))
+  await rename(settings + '.tmp', settings)
+  return name
+}
+
+const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+const whole = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1e7 ? (v as number) : null)
+export function clean(x: any): Match {
+  const bad = (m: string): never => { throw new TypeError(m) }
+  if (!x || !MODE_KEYS.includes(x.mode)) bad('Pick a mode.')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(x.played_on)) bad('Pick the date you played.')
+  if (!['win', 'loss', 'draw'].includes(x.result) || !['league', 'scrim'].includes(x.match_type)) bad('Pick a result and a type.')
+  if (whole(x.score_us) === null || whole(x.score_them) === null) bad('Team scores must be whole numbers.')
+  if (!Array.isArray(x.players) || x.players.length > 24) bad('The player list isn’t right.')
+  const players: Player[] = x.players.map((p: any, i: number) => {
+    const q = blankPlayer(p?.side === 'them' ? 'them' : 'us', whole(p?.position) ?? i + 1)
+    q.name = text(p?.name, 60) ?? ''; q.is_me = p?.is_me === true
+    for (const k of STAT_KEYS) q[k] = whole(p?.[k])
+    return q
+  })
+  if (players.filter(p => p.is_me).length !== 1) bad('Pick your row with the “Me” button first.')
+  return { played_on: x.played_on, mode: x.mode, map: text(x.map, 60), match_type: x.match_type, opponent: text(x.opponent, 60),
+    score_us: x.score_us, score_them: x.score_them, result: x.result, notes: text(x.notes, 2000), players }
+}
+export const save = (m: Match, id?: string) => change(list => {
+  if (!id) { const n = { ...m, id: randomUUID(), created_at: new Date().toISOString() }; return { list: [...list, n], out: n.id } }
+  const old = list.find(x => x.id === id)
+  if (!old) throw new TypeError('That match no longer exists.')
+  return { list: list.map(x => (x.id === id ? { ...m, id, created_at: old.created_at } : x)), out: id }
+})
+export const remove = (id: string) => change(list => ({ list: list.filter(x => x.id !== id), out: true }))
