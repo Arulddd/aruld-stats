@@ -3,4 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Aruld Stats is now **Stat Fiend**, with a new look. If you had Aruld Stats, this replaces it and keeps your matches and your name.
+- Average deaths are now whole numbers, like kills.

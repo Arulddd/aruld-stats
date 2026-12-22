@@ -12,8 +12,8 @@ type Metric = { id: string; label: string; dp: number; one: (p: Player) => numbe
 const plain = (k: StatKey, label: string): Metric => ({ id: k, label, dp: 0, one: p => p[k], all: ps => mean(ps.map(p => p[k])) })
 const over = (k: StatKey, id: string, label: string): Metric => ({ id, label, dp: 2, one: p => ratio([p], k), all: ps => ratio(ps, k) })
 
-// Whole kills only: nobody gets 0.2 of a kill.
-const avgDp = (m: Metric) => (m.id === 'kills' || m.id === 'score' ? 0 : Math.max(m.dp, 1))
+// Whole kills and deaths only: nobody gets 0.2 of a kill.
+const avgDp = (m: Metric) => (['kills', 'deaths', 'score'].includes(m.id) ? 0 : Math.max(m.dp, 1))
 
 export default function Form({ matches }: { matches: Match[] }) {
   const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode)
