@@ -124,3 +124,13 @@ body { scrollbar-color:#1f4a78 transparent }
 html[data-titlebar] { height:100%; overflow:hidden } html[data-titlebar] body { position:fixed; inset:36px 0 0; min-height:0; overflow:auto }
 .titlebar { position:fixed; inset:0 0 auto; height:36px; -webkit-app-region:drag }
 .tile.lead { flex-basis:45% }
+.name { all:unset; cursor:pointer } .name:hover { text-decoration:underline; text-decoration-color:var(--neon); text-underline-offset:4px } .name:focus-visible { outline:2px solid var(--neon); outline-offset:3px }
+.back { margin:-10px 0 8px -16px }
+.who { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:12px 24px; margin-bottom:22px } .who h1 { font-size:76px; margin:0 } .who p { margin:4px 0 0 }
+.tile.four { flex:1 1 210px } .tile.four dd:not(.delta) { font-size:60px }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:0 36px } .pair>div { margin-top:40px; min-width:0; overflow-x:auto } .pair h2 { margin-bottom:12px }
+.versus { list-style:none; margin:12px 0 0; padding:0 } .versus li { display:grid; grid-template-columns:120px 1fr 70px; align-items:center; gap:16px; padding:7px 0 }
+.versus i { position:relative; height:22px; background:linear-gradient(90deg,transparent calc(50% - 1px),var(--muted) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)) #0a1a30 }
+.versus i::before { content:""; position:absolute; inset:3px auto 3px 50%; width:var(--w); background:linear-gradient(90deg,var(--deep),var(--neon)) } .versus i.under::before { left:auto; right:50%; background:linear-gradient(270deg,#7c2a1c,var(--coral)) }
+.versus b { font:700 23px/1 var(--head); text-align:right }
+@media (max-width:760px) { .pair { grid-template-columns:1fr } .who h1 { font-size:52px } .versus li { grid-template-columns:86px 1fr 56px; gap:10px } .tile.four { flex-basis:140px } .tile.four dd:not(.delta) { font-size:44px } }

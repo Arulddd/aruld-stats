@@ -13,8 +13,8 @@ type Metric = { id: string; label: string; dp: number; one: (p: Player) => numbe
 const plain = (k: StatKey, label: string): Metric => ({ id: k, label, dp: 0, one: p => p[k], all: ps => mean(ps.map(p => p[k])) })
 const over = (k: StatKey, id: string, label: string): Metric => ({ id, label, dp: 2, one: p => ratio([p], k), all: ps => ratio(ps, k) })
 
-// Whole kills and deaths only: nobody gets 0.2 of a kill.
-const avgDp = (m: Metric) => (['kills', 'deaths', 'score'].includes(m.id) ? 0 : Math.max(m.dp, 1))
+// Whole numbers where a decimal is silly: nobody gets 0.2 of a kill.
+const avgDp = (m: Metric) => (['kills', 'deaths', 'score', 'obj_time'].includes(m.id) ? 0 : Math.max(m.dp, 1))
 
 export default function Form({ matches }: { matches: Match[] }) {
   const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode)
@@ -25,19 +25,19 @@ export default function Form({ matches }: { matches: Match[] }) {
   const metrics = [plain('kills', 'Kills'), over('kills', 'kd', 'K/D'), over('eliminations', 'ed', 'Elim/D'), plain('deaths', 'Deaths'),
     ...MODES[mode].columns.map(c => plain(c.key, c.label)), plain('score', 'Score')]
   const metric = metrics.find(m => m.id === metricId) ?? metrics[0]
-  const enough = ms.length >= 6, recent = mine.slice(-5)
+  const recent = mine.slice(-5)
   const points = ms.flatMap(m => {
     const v = metric.one(meIn(m)!)
     return v == null ? [] : [{ value: v, day: shortDate(m.played_on), label: shortDate(m.played_on) + (m.map ? ' on ' + m.map : ''), result: m.result }]
   })
-  const known = mine.filter(p => p.deaths != null).length
+  const known = recent.filter(p => p.deaths != null).length
 
   const topKills = Math.max(1, ...byMap(ms).map(g => mean(g.matches.map(m => meIn(m)!.kills)) ?? 0))
   const last5 = ms.slice(-5)
   const tiles = [
-    ...metrics.map(m => ({ label: m.label, dp: avgDp(m), all: m.all(mine), last: m.all(recent), unit: '', lead: m.id === 'kills' || m.id === 'kd', lowIsGood: m.id === 'deaths' })),
-    ...(mode === 'snd' ? [{ label: 'Kills per round', dp: 2, all: killsPerRound(ms), last: killsPerRound(last5), unit: '', lead: false, lowIsGood: false }] : []),
-    { label: 'Share of team kills', dp: 0, all: killShare(ms), last: killShare(last5), unit: '%', lead: false, lowIsGood: false },
+    ...metrics.map(m => ({ label: m.label, dp: avgDp(m), value: m.all(recent), unit: '', lead: m.id === 'kills' || m.id === 'kd' })),
+    ...(mode === 'snd' ? [{ label: 'Kills per round', dp: 2, value: killsPerRound(last5), unit: '', lead: false }] : []),
+    { label: 'Share of team kills', dp: 0, value: killShare(last5), unit: '%', lead: false },
   ]
 
   return <>
@@ -46,15 +46,11 @@ export default function Form({ matches }: { matches: Match[] }) {
     {!ms.length ? <p className="muted">No {MODES[mode].label} maps here yet.</p> : <>
       <section className="hero"><div className="row"><h2>Latest map, {shortDate(ms[ms.length - 1].played_on)}</h2><ShareButton match={ms[ms.length - 1]} matches={matches} /></div><Scoreboard match={ms[ms.length - 1]} /></section>
       <section>
-        <div className="row"><h2>Averages per map</h2>
-          <div className="streak"><span>Last {Math.min(10, ms.length)}, record {record(ms)} overall</span>
-            {ms.slice(-10).map((m, i) => <i key={i} className={m.result} title={`${shortDate(m.played_on)}: ${m.result}`}>{m.result[0].toUpperCase()}</i>)}</div></div>
-        <dl className="tiles">{tiles.map(t => {
-          const up = t.last != null && t.all != null ? t.last - t.all : 0, shown = fmt(Math.abs(up), t.dp), flat = Number(shown) === 0
-          return <div key={t.label} className={t.lead ? 'tile lead' : 'tile'}><dt>{t.label}</dt><dd>{fmt(t.all, t.dp)}{t.all != null && t.unit}</dd>
-            {enough && t.last != null && <dd className={'delta ' + (flat ? '' : up > 0 !== !!t.lowIsGood ? 'good' : 'bad')}>{flat ? 'Level' : `${up > 0 ? '▲' : '▼'} ${shown}${t.unit}`} over last five</dd>}</div>
-        })}</dl>
-        {known < ms.length && <p className="muted">Ratios and deaths use the {known} {known === 1 ? 'map' : 'maps'} where your deaths are known.</p>}
+        <div className="row"><h2>{ms.length < 5 ? 'Your averages so far' : 'Your last five'}</h2>
+          <div className="streak"><span>Record {record(last5)}</span>
+            {last5.map((m, i) => <i key={i} className={m.result} title={`${shortDate(m.played_on)}: ${m.result}`}>{m.result[0].toUpperCase()}</i>)}</div></div>
+        <dl className="tiles">{tiles.map(t => <div key={t.label} className={t.lead ? 'tile lead' : 'tile'}><dt>{t.label}</dt><dd>{fmt(t.value, t.dp)}{t.value != null && t.unit}</dd></div>)}</dl>
+        {known < last5.length && <p className="muted">{known ? `Ratios and deaths use the ${known} ${known === 1 ? 'map' : 'maps'} where your deaths are known.` : 'Add your deaths to these maps to see ratios.'}</p>}
       </section>
       <section>
         <div className="row"><h2>Trend</h2><label className="inline">Stat

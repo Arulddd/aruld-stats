@@ -3,5 +3,5 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- The bar across the top is gone. Minimise, maximise and close are now part of the app.
-- After updating, close the app and open it once more to see it.
+- Player profiles. See yours in the new Profile tab, or click any name to see theirs.
+- The averages on Form are now just your last five maps.

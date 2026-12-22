@@ -1,4 +1,6 @@
 import { Match, MODES, Side } from '@/lib/types'
+import { keyOf } from '@/lib/profile'
+import PlayerLink from './PlayerLink'
 
 export default function Scoreboard({ match }: { match: Match }) {
   const extra = match.players.some(p => p.eliminations != null || p.deaths != null)
@@ -7,7 +9,7 @@ export default function Scoreboard({ match }: { match: Match }) {
   const team = (side: Side, title: string) => <div className={'team ' + side}><div className="scroll"><table>
     <thead><tr><th scope="col">{title}</th>{cols.map(c => <th scope="col" key={c.key}>{c.label}</th>)}</tr></thead>
     <tbody>{match.players.filter(p => p.side === side).map(p => <tr key={p.position} className={p.is_me ? 'me' : ''}>
-      <th scope="row">{p.name || 'Unnamed'}</th>{cols.map(c => <td key={c.key}>{p[c.key] ?? '–'}</td>)}</tr>)}</tbody>
+      <th scope="row"><PlayerLink id={keyOf(p)}>{p.name || 'Unnamed'}</PlayerLink></th>{cols.map(c => <td key={c.key}>{p[c.key] ?? '–'}</td>)}</tr>)}</tbody>
   </table></div></div>
   return <div className={'board ' + match.result}>
     <div className="boardhead">

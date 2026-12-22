@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
-import { Match, Mode, MODES } from '@/lib/types'
+import { Match, Mode, MODES, nameKey } from '@/lib/types'
+import { ME } from '@/lib/profile'
+import PlayerLink from './PlayerLink'
 import { fmt, lobby, mean } from '@/lib/stats'
 import Filters, { TypeFilter } from './Filters'
 
@@ -23,9 +25,9 @@ export default function Lobby({ matches }: { matches: Match[] }) {
     </div>
     {!rows.length ? <p className="muted">No {MODES[mode].label} maps here yet.</p> : <div className="scroll"><table className="plain">
       <thead><tr><th scope="col">Player</th><th scope="col">Maps</th><th scope="col">Kills</th><th scope="col">Score</th>{extra.map(c => <th scope="col" key={c.key}>{c.label}</th>)}</tr></thead>
-      <tbody>{rows.map(r => <tr key={(r.me ? '*' : '') + r.name} className={r.me ? 'me' : ''}><th scope="row">{r.name}{r.me && ' (you)'}</th><td>{r.rows.length}</td><td>{fmt(r.kills, 0)}</td>
-        <td>{fmt(mean(r.rows.map(p => p.score)), 0)}</td>{extra.map(c => <td key={c.key}>{fmt(mean(r.rows.map(p => p[c.key])))}</td>)}</tr>)}</tbody>
+      <tbody>{rows.map(r => <tr key={(r.me ? '*' : '') + r.name} className={r.me ? 'me' : ''}><th scope="row"><PlayerLink id={r.me ? ME : nameKey(r.name)}>{r.name}{r.me && ' (you)'}</PlayerLink></th><td>{r.rows.length}</td><td>{fmt(r.kills, 0)}</td>
+        <td>{fmt(mean(r.rows.map(p => p.score)), 0)}</td>{extra.map(c => <td key={c.key}>{fmt(mean(r.rows.map(p => p[c.key])), c.key === 'obj_time' ? 0 : 1)}</td>)}</tr>)}</tbody>
     </table></div>}
-    <p className="muted">Averages per map. Clan tags are ignored, so a player who changes tag stays on one row.</p>
+    <p className="muted">Averages per map. Click a name to see their profile. Clan tags are ignored, so a player who changes tag stays on one row.</p>
   </>
 }

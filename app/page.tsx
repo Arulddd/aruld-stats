@@ -8,13 +8,16 @@ import AddMatch, { EditMatch } from '@/components/AddMatch'
 import Form from '@/components/Form'
 import Matches from '@/components/Matches'
 import Lobby from '@/components/Lobby'
+import Profile from '@/components/Profile'
+import { OpenPlayer } from '@/components/PlayerLink'
+import { ME } from '@/lib/profile'
 import Bests from '@/components/Bests'
 import ShareButton from '@/components/Share'
 import { NewBest, newBests } from '@/lib/bests'
 import PlayerName from '@/components/PlayerName'
 import Footer, { UpdateBanner } from '@/components/Updater'
 
-const TABS = { form: 'Form', matches: 'Matches', lobby: 'Lobby', bests: 'Bests' } as const
+const TABS = { form: 'Form', matches: 'Matches', lobby: 'Lobby', bests: 'Bests', profile: 'Profile' } as const
 type Tab = keyof typeof TABS | 'add'
 
 export default function Page() {
@@ -25,6 +28,7 @@ export default function Page() {
   const [error, setError] = useState('')
   const [tab, setTab] = useState<Tab>('form')
   const [editing, setEditing] = useState<Match | null>(null)
+  const [who, setWho] = useState<{ id: string; from: Tab | null }>({ id: ME, from: null })
   const [queued, setQueued] = useState(0)
   const [records, setRecords] = useState<(NewBest & { match: Match })[]>([])
 
@@ -44,7 +48,8 @@ export default function Page() {
   if (player === undefined) return null
   if (player === null || renaming) return <PlayerName current={player} onSaved={n => { setPlayer(n); setRenaming(false) }} onCancel={player ? () => setRenaming(false) : undefined} />
 
-  const go = (t: Tab) => { setEditing(null); setTab(t); toTop() }
+  const openPlayer = (id: string) => { setWho(w => ({ id, from: tab === 'profile' ? w.from ?? 'profile' : tab })); setEditing(null); setTab('profile'); toTop() }
+  const go = (t: Tab) => { setWho({ id: ME, from: null }); setEditing(null); setTab(t); toTop() }
   const saved = async () => { await load(); go('matches') }
   const added = async (m: Match, more: boolean) => {
     const fresh = newBests(m, matches ?? []).map(b => ({ ...b, match: m }))
@@ -70,7 +75,7 @@ export default function Page() {
     </header>
     <UpdateBanner />
     {reopen && <aside className="update"><p><b>One more step.</b> Close Stat Fiend and open it again to finish the update.</p></aside>}
-    <main>
+    <OpenPlayer.Provider value={openPlayer}><main>
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
       <div hidden={tab !== 'add' || !!editing}><AddMatch active={tab === 'add' && !editing} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
@@ -86,8 +91,9 @@ export default function Page() {
         : tab === 'form' ? <Form matches={matches} />
         : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('matches') }} onDelete={remove} />
         : tab === 'lobby' ? <Lobby matches={matches} />
-        : <Bests matches={matches} />}
-    </main>
+        : tab === 'bests' ? <Bests matches={matches} />
+        : <Profile key={who.id} matches={matches} id={who.id} myName={player} onBack={who.from ? () => go(who.from!) : undefined} />}
+    </main></OpenPlayer.Provider>
     <Footer player={player} onRename={() => setRenaming(true)} />
   </>
 }
