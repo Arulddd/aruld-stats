@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const SHELL = 2 // goes up only when an update needs install.bat again
+const SHELL = 3 // goes up only when an update needs install.bat again
 const MAX = 200e6
 const base = path.join(__dirname, '..'), versions = path.join(base, 'versions')
 const valid = v => /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v)
@@ -28,9 +28,9 @@ function install(zip, current) {
   try { files = unzipSync(zip, { filter: f => /^aruld-stats\/update\/[^\\]*[^/\\]$/.test(f.name) && f.originalSize < 50e6 }) } catch { throw new Error('That zip couldn’t be opened. Download it again.') }
   const prefix = 'aruld-stats/update/'
   let info
-  try { info = JSON.parse(Buffer.from(files[prefix + 'update.json']).toString()) } catch { throw new Error('That isn’t an Aruld Stats update. Pick the aruld-stats zip.') }
+  try { info = JSON.parse(Buffer.from(files[prefix + 'update.json']).toString()) } catch { throw new Error('That isn’t a Stat Fiend update.') }
   if (!valid(info.version)) throw new Error('That update isn’t valid.')
-  if (info.shell > SHELL) throw new Error(`Version ${info.version} needs a full install. Unzip it and run install.bat.`)
+  if (info.shell > SHELL) throw new Error(`Version ${info.version} needs the full installer.`)
   if (!newer(info.version, current)) throw new Error(`You’re already on version ${current}. That zip is version ${info.version}.`)
 
   const tmp = path.join(versions, '.incoming'), to = path.join(versions, info.version)

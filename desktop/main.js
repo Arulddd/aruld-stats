@@ -1,6 +1,5 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron')
 const { fork } = require('node:child_process')
-const fs = require('node:fs')
 const path = require('node:path')
 const updates = require('./updates')
 
@@ -24,7 +23,7 @@ function start(v) {
     })
     child.once('exit', code => {
       if (!up) return fail(new Error('The app stopped while starting (code ' + code + ').'))
-      if (!quitting) { dialog.showErrorBox('Aruld Stats', 'The app stopped unexpectedly. Your saved matches are safe. Open it again to carry on.'); app.quit() }
+      if (!quitting) { dialog.showErrorBox('Stat Fiend', 'The app stopped unexpectedly. Your saved matches are safe. Open it again to carry on.'); app.quit() }
     })
   })
 }
@@ -37,7 +36,7 @@ async function startNewest() {
       const url = await start(v)
       running = v
       for (const old of list.slice(i + 1)) try { updates.discard(old) } catch {}
-      if (last) dialog.showMessageBox({ type: 'warning', title: 'Aruld Stats', message: `The last update wouldn’t start, so you’re back on version ${v.version}.`, detail: String(last.message || last) })
+      if (last) dialog.showMessageBox({ type: 'warning', title: 'Stat Fiend', message: `The last update wouldn’t start, so you’re back on version ${v.version}.`, detail: String(last.message || last) })
       return url
     } catch (e) { last = e; try { updates.discard(v) } catch {} }
   }
@@ -46,7 +45,7 @@ async function startNewest() {
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
-  app.setAppUserModelId('uk.aruld.stats')
+  app.setAppUserModelId('uk.aruld.statfiend')
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } })
   app.on('before-quit', () => { quitting = true; server?.kill() })
   app.on('window-all-closed', () => app.quit())
@@ -69,15 +68,7 @@ else {
         app.relaunch(); app.quit()
         return {}
       })
-      ipcMain.handle('update-from-zip', async e => {
-        if (!ours(e)) return { cancelled: true }
-        const pick = await dialog.showOpenDialog(win, { title: 'Choose the update zip', defaultPath: app.getPath('downloads'), filters: [{ name: 'Aruld Stats update', extensions: ['zip'] }], properties: ['openFile'] })
-        if (pick.canceled) return { cancelled: true }
-        try { updates.install(fs.readFileSync(pick.filePaths[0]), running.version) } catch (err) { return { error: String(err?.message || err) } }
-        app.relaunch(); app.quit()
-        return {}
-      })
-      win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, title: 'Aruld Stats', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
+      win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
       win.once('ready-to-show', () => win.show())
       win.on('page-title-updated', e => e.preventDefault())
       win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -85,7 +76,7 @@ else {
       win.webContents.session.setPermissionRequestHandler((_w, _p, done) => done(false))
       await win.loadURL(url)
     } catch (e) {
-      dialog.showErrorBox('Aruld Stats couldn’t start', String(e?.message || e))
+      dialog.showErrorBox('Stat Fiend couldn’t start', String(e?.message || e))
       app.quit()
     }
   })

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Match } from '@/lib/types'
 import { byDate } from '@/lib/stats'
+import Brand from '@/components/Brand'
 import AddMatch from '@/components/AddMatch'
 import Form from '@/components/Form'
 import Matches from '@/components/Matches'
@@ -46,7 +47,7 @@ export default function Page() {
 
   return <>
     <header className="top">
-      <img className="brand" src="/logo.webp" alt="Aruld" width={736} height={404} />
+      <Brand />
       <nav aria-label="Main">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(t =>
           <button key={t} className="tab" aria-current={tab === t ? 'page' : undefined} onClick={() => go(t)}>{TABS[t]}</button>)}

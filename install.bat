@@ -1,5 +1,5 @@
 @echo off
-title Installing Aruld Stats
+title Installing Stat Fiend
 cd /d "%~dp0"
 set NEXT_TELEMETRY_DISABLED=1
 where node >nul 2>nul
@@ -8,7 +8,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Installing Aruld Stats. This takes a few minutes. You only do it once per version.
+echo Installing Stat Fiend. This takes a few minutes. You only do it once per version.
 call npm ci
 if errorlevel 1 goto failed
 call npm run build
@@ -16,8 +16,8 @@ if errorlevel 1 goto failed
 call node desktop\install.mjs
 if errorlevel 1 goto failed
 echo.
-echo Done. Open Aruld Stats from your desktop or the Start menu.
-start "" "%LOCALAPPDATA%\Programs\Aruld Stats\Aruld Stats.exe"
+echo Done. Open Stat Fiend from your desktop or the Start menu.
+start "" "%LOCALAPPDATA%\Programs\Stat Fiend\Stat Fiend.exe"
 pause
 exit /b 0
 :failed

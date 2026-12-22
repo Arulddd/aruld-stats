@@ -1,6 +1,6 @@
 {
-  "name": "aruld-stats",
-  "version": "4.0.2",
+  "name": "stat-fiend",
+  "version": "5.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@fontsource-variable/saira": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
     "@fontsource/saira-condensed": "^5.3.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "fflate": "^0.8.4",
@@ -25,5 +26,5 @@
     "typescript": "5.9"
   },
   "main": "desktop/main.js",
-  "productName": "Aruld Stats"
+  "productName": "Stat Fiend"
 }

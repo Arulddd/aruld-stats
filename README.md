@@ -1,8 +1,8 @@
-# Aruld Stats
+# Stat Fiend by Aruld
 
 Track your competitive Call of Duty stats from scoreboard screenshots: Hardpoint, Search and Destroy and Hijack.
 
-**[Download for Windows](https://github.com/Arulddd/aruld-stats/releases/latest/download/Aruld-Stats-Setup.exe)**
+**[Download for Windows](https://github.com/Arulddd/aruld-stats/releases/latest/download/Stat-Fiend-Setup.exe)**
 
 Windows may show a blue warning because the app isn't signed. Click **More info**, then **Run anyway**.
 

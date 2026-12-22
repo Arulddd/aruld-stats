@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 type Result = { error?: string; cancelled?: boolean }
 type Found = { version: string; manual: boolean }
-type Bridge = { version: () => Promise<string>; check: () => Promise<Found | null>; update: () => Promise<Result>; updateFromZip: () => Promise<Result> }
+type Bridge = { version: () => Promise<string>; check: () => Promise<Found | null>; update: () => Promise<Result> }
 declare global { interface Window { aruldApp?: Bridge } }
 
 const failed = (): Result => ({ error: 'The update didn’t install. Nothing has changed.' })
@@ -38,18 +38,11 @@ export function UpdateBanner() {
 }
 
 export default function Footer({ player, onRename }: { player: string; onRename: () => void }) {
-  const [version, setVersion] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const [version, setVersion] = useState('')
   useEffect(() => { window.aruldApp?.version().then(setVersion) }, [])
-  async function fromZip() {
-    setBusy(true); setError('')
-    const r = await window.aruldApp!.updateFromZip().catch(failed)
-    if (r.error || r.cancelled) { setBusy(false); setError(r.error ?? '') }
-  }
   return <footer className="foot">
     <span>Tracking <b>{player}</b></span>
     <button onClick={onRename}>Change name</button>
-    {version && <><span>Version {version}</span>
-    <button className="quiet" onClick={fromZip} disabled={busy}>{busy ? 'Updating…' : 'Update from zip'}</button></>}
-    {error && <p className="alert" role="alert">{error}</p>}
+    {version && <span>Version {version}</span>}
   </footer>
 }

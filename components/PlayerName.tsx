@@ -1,5 +1,6 @@
 'use client'
 import { FormEvent, useState } from 'react'
+import Brand from './Brand'
 
 export default function PlayerName({ current, onSaved, onCancel }: { current: string | null; onSaved: (name: string) => void; onCancel?: () => void }) {
   const [name, setName] = useState(current ?? ''), [error, setError] = useState(''), [busy, setBusy] = useState(false)
@@ -13,7 +14,7 @@ export default function PlayerName({ current, onSaved, onCancel }: { current: st
     else setError(body?.error ?? 'Your name wasn’t saved. Close the app, open it again and retry.')
   }
   return <main className="welcome">
-    <img src="/logo.webp" alt="Aruld Stats" width={736} height={404} />
+    <Brand large />
     <h1>What’s your Call of Duty name?</h1>
     <p>The app looks for this name on every scoreboard you upload. That’s how it knows which player is you and whose stats to track.</p>
     <form onSubmit={submit} className="stack">
