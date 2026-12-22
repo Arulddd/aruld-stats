@@ -1,0 +1,19 @@
+// Starts the built update and reads a scoreboard with it, without the desktop window. Takes a few seconds.
+import { fork } from 'node:child_process'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+
+const root = path.resolve(import.meta.dirname, '..'), dir = path.join(root, 'update')
+const child = fork(path.join(dir, 'desktop', 'server.js'), [], { cwd: dir, env: { ...process.env, NODE_ENV: 'production', STATS_MODULES: path.join(root, 'node_modules'), STATS_DIR: mkdtempSync(path.join(tmpdir(), 'stats-')) } })
+const { port, error } = await new Promise((ok, no) => { child.once('message', ok); child.once('exit', c => no(new Error('stopped: ' + c))) })
+assert.ok(port, error)
+const url = 'http://127.0.0.1:' + port, post = (p, body, type = 'application/json') => fetch(url + p, { method: 'POST', headers: { 'content-type': type }, body }).then(r => r.json())
+assert.equal((await fetch(url)).status, 200)
+assert.equal((await post('/api/player', JSON.stringify({ player: 'Tester' }))).player, 'Tester')
+const { reading } = await post('/api/read', readFileSync(path.join(root, 'test', 'scoreboard.png')), 'application/octet-stream')
+assert.deepEqual([reading.mode, reading.map, reading.left_score, reading.right_score], ['hardpoint', 'LOTUS', 228, 250])
+assert.deepEqual(reading.left_players.map(p => [p.score, p.kills, p.obj_time]), [[8440, 41, 157], [4985, 27, 52], [4405, 32, 49], [4230, 23, 80]])
+console.log('ok: starts, saves a name and reads a scoreboard')
+child.disconnect()

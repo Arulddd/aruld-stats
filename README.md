@@ -27,6 +27,6 @@ Matches are saved in `AruldStats` in your user folder, for example `C:\Users\you
 
 ## Building it yourself
 
-Install Node.js 22 and run `install.bat`. Pushing a new version number in `package.json` to `main` builds, tests and publishes a release.
+Install Node.js 22 and run `install.bat`. Pushing a new version number in `package.json` to `main` publishes a release. Small changes take about a minute; changes to the desktop window, installer or packages also rebuild and test the installer on Windows.
 
 This is a fan project. It isn't affiliated with Activision.

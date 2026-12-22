@@ -1,4 +1,6 @@
-# Builds and tests the Windows app, then publishes it when package.json has a new version number.
+# Publishes a release when package.json has a new version number. Anything else does nothing.
+# quick: only the screens or the scoreboard reader changed, so just the small update is built (about a minute).
+# full: the desktop window, installer or packages changed, so the installer is rebuilt and tested on Windows.
 name: Release
 on:
   push:
@@ -20,22 +22,42 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        name: What needs building?
+        run: |
+          V=$(node -p "require('./package.json').version")
+          LAST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if gh release view "v$V" >/dev/null 2>&1; then KIND=none; else KIND=$(node desktop/needs-installer.mjs $LAST); fi
+          printf 'version=%s\nlast=%s\nkind=%s\n' "$V" "$LAST" "$KIND" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
+        if: steps.v.outputs.kind != 'none'
         with:
           node-version: 22
           cache: npm
-      - id: v
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - run: npm ci
+        if: steps.v.outputs.kind != 'none'
       - run: npm run build
+        if: steps.v.outputs.kind != 'none'
       - run: node desktop/make-update.mjs
+        if: steps.v.outputs.kind != 'none'
+      - name: Quick check
+        if: steps.v.outputs.kind == 'quick'
+        run: node test/quick.mjs
+      - name: Reuse the last installer
+        if: steps.v.outputs.kind == 'quick'
+        run: gh release download "${{ steps.v.outputs.last }}" --pattern Aruld-Stats-Setup.exe --dir release
       - run: node desktop/install.mjs pack
+        if: steps.v.outputs.kind == 'full'
       - name: Build the installer
+        if: steps.v.outputs.kind == 'full'
         run: |
           [ -f "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress
           cd desktop
           MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/NSIS/makensis.exe" /V2 /DVERSION=${{ steps.v.outputs.version }} "/DSRC=..\\dist\\Aruld Stats-win32-x64" "/DOUT=..\\release\\Aruld-Stats-Setup.exe" installer.nsi
       - name: Install it and try it out
+        if: steps.v.outputs.kind == 'full'
         shell: pwsh
         run: |
           Start-Process -Wait "release\Aruld-Stats-Setup.exe" -ArgumentList "/S"
@@ -45,9 +67,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node test/smoke.mjs "$app\Aruld Stats.exe" "$app\resources\app"
           exit $LASTEXITCODE
-      - name: Publish if this version is new
-        if: github.ref == 'refs/heads/main'
+      - name: Publish
+        if: steps.v.outputs.kind != 'none' && github.ref == 'refs/heads/main'
         run: |
-          V="v${{ steps.v.outputs.version }}"
-          if gh release view "$V" >/dev/null 2>&1; then echo "$V is already out"; exit 0; fi
-          gh release create "$V" release/Aruld-Stats-Setup.exe release/aruld-stats-update.zip release/latest.json --target "$GITHUB_SHA" --title "Aruld Stats ${V#v}" --notes-file RELEASE_NOTES.md
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" release/Aruld-Stats-Setup.exe release/aruld-stats-update.zip release/latest.json --target "$GITHUB_SHA" --title "Aruld Stats $V" --notes-file RELEASE_NOTES.md
