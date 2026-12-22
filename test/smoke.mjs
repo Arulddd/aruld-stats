@@ -24,6 +24,7 @@ async function read(page) {
 }
 let { app, page } = await open()
 await page.waitForSelector('text=What’s your Call of Duty name?', { timeout: 60000 })
+assert.equal(await page.evaluate(() => navigator.windowControlsOverlay.visible), true)
 await page.fill('.welcome input', 'Tester'); await page.click('text=Start tracking')
 await page.waitForSelector('text=No matches yet')
 await read(page)

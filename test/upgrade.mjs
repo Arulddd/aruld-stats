@@ -1,0 +1,24 @@
+// Updates a copy of an older version the way the app does, then opens it twice: the second time it should have the new window.
+// Usage: node test/upgrade.mjs <path to the older app> <its resources/app folder>
+import { _electron } from 'playwright'
+import { createRequire } from 'node:module'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+
+const [exe, appDir] = process.argv.slice(2), root = path.resolve(import.meta.dirname, '..'), { version } = JSON.parse(readFileSync(path.join(root, 'package.json')))
+const STATS_DIR = mkdtempSync(path.join(tmpdir(), 'stats-'))
+const require = createRequire(import.meta.url), Module = require('node:module'), load = Module._load
+Module._load = (id, ...rest) => (id === 'electron' ? {} : load(id, ...rest))
+const old = JSON.parse(readFileSync(path.join(appDir, 'package.json'))).version
+assert.equal(require(path.join(appDir, 'desktop', 'updates.js')).install(readFileSync(path.join(root, 'release', 'aruld-stats-update.zip')), old), version)
+for (const time of [1, 2]) {
+  const app = await _electron.launch({ executablePath: exe, args: process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [], env: { ...process.env, STATS_DIR, STATS_PLAYER: 'Tester' } })
+  const page = await app.firstWindow()
+  if (time === 1) { await page.fill('.welcome input', 'Tester'); await page.click('text=Start tracking') }
+  await page.waitForSelector(`text=Version ${version}`, { timeout: 60000 })
+  console.log(`ok: ${old} to ${version}, open ${time}, window buttons built in: ${await page.evaluate(() => !!navigator.windowControlsOverlay?.visible)}, asks to reopen: ${await page.locator('text=One more step').count() > 0}`)
+  if (time === 2) { assert.equal(await page.evaluate(() => navigator.windowControlsOverlay.visible), true); assert.equal(await page.locator('text=One more step').count(), 0) }
+  await app.close()
+}

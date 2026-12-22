@@ -68,7 +68,7 @@ else {
         app.relaunch(); app.quit()
         return {}
       })
-      win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
+      win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#cfe0ee', height: 36 }, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
       win.once('ready-to-show', () => win.show())
       win.on('page-title-updated', e => e.preventDefault())
       win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))

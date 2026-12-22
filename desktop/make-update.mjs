@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '..'), out = path.join(root, 'upd
 rmSync(out, { recursive: true, force: true })
 const skip = /^\.next\/(cache|dev|diagnostics|types|trace.*|turbopack|node_modules)$|\.map$|\.nft\.json$/
 const add = rel => cpSync(path.join(root, rel), path.join(out, rel), { recursive: true, filter: f => !skip.test(path.relative(root, f).split(path.sep).join('/')) })
-for (const f of ['.next', 'public', 'desktop/server.js', 'next.config.mjs', 'package.json']) { mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); add(f) }
+for (const f of ['.next', 'public', 'desktop/server.js', 'desktop/main.js', 'desktop/preload.js', 'desktop/updates.js', 'next.config.mjs', 'package.json']) { mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); add(f) }
 // The build links to these packages. Links don't survive a zip on Windows, so point at them by name.
 for (const name of readdirSync(path.join(root, '.next', 'node_modules'))) {
   const dir = path.join(out, '.next', 'node_modules', name), real = name.replace(/-[0-9a-f]{16}$/, '')

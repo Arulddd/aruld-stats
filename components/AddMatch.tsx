@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Match, Mode, MODES, MODE_KEYS, Player, Side, StatKey, blankPlayer } from '@/lib/types'
+import { toTop } from './Titlebar'
 import { suggestResult, toMatch } from '@/lib/reading'
 
 const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -100,7 +101,7 @@ type Props = { title: string; match: Match; existing: Match[]; myName: string; o
 function Review({ title, match, existing, myName, onSaved, onCancel, cancel, save: saveLabel = 'Save match', shot, warnings = [], progress }: Props) {
   const [m, setM] = useState<Match>(match)
   const [error, setError] = useState(''), [busy, setBusy] = useState(false)
-  useEffect(() => { window.scrollTo(0, 0) }, [])
+  useEffect(toTop, [])
 
   const set = (patch: Partial<Match>) => setM({ ...m, ...patch })
   const setScore = (patch: { score_us?: number; score_them?: number }) => { const n = { ...m, ...patch }; setM({ ...n, result: suggestResult(n.score_us, n.score_them) }) }

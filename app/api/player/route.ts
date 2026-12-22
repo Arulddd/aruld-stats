@@ -3,7 +3,7 @@ import { failed, refuse } from '@/lib/guard'
 
 export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
-  return refuse(req) ?? Response.json({ player: await player() })
+  return refuse(req) ?? Response.json({ player: await player(), reopen: process.env.STATS_REOPEN === '1' })
 }
 export async function POST(req: Request) {
   const no = refuse(req); if (no) return no

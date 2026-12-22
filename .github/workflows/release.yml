@@ -56,6 +56,18 @@ jobs:
           [ -f "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress
           cd desktop
           MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/NSIS/makensis.exe" /V2 /DVERSION=${{ steps.v.outputs.version }} "/DSRC=..\\dist\\Stat Fiend-win32-x64" "/DOUT=..\\release\\Stat-Fiend-Setup.exe" installer.nsi
+      - name: Update a real older copy, as people will
+        if: steps.v.outputs.kind == 'full'
+        shell: pwsh
+        run: |
+          gh release download "${{ steps.v.outputs.last }}" --pattern Stat-Fiend-Setup.exe --dir old
+          Start-Process -Wait "old\Stat-Fiend-Setup.exe" -ArgumentList "/S"
+          npm i --no-save --no-audit playwright@1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $app = "$env:LOCALAPPDATA\Programs\Stat Fiend"
+          node test/upgrade.mjs "$app\Stat Fiend.exe" "$app\resources\app"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Remove-Item -Recurse -Force $app
       - name: Install it and try it out
         if: steps.v.outputs.kind == 'full'
         shell: pwsh

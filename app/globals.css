@@ -119,3 +119,8 @@ summary .num { font-size:27px } .result { font:700 21px/1 var(--head) }
 .records ul { list-style:none; margin:8px 0; padding:0 } .records li { display:flex; align-items:center; gap:18px; padding:8px 0 } .records li b { font:700 52px/1 var(--head); min-width:110px } .records li span { flex:1 } .records small,.records .quiet { color:#cfe4fa } .records li button { border-color:#5f9ae8 }
 .best h2 { font:400 16px/1.4 'Saira Variable',sans-serif; background:none; color:var(--muted) } .best.lead h2 { color:#cfe4fa } .best .big { margin:0; font:700 48px/1.05 var(--head); background:var(--chrome); -webkit-background-clip:text; background-clip:text; color:transparent } .best.lead .big { font-size:88px } .best p.muted { margin:4px 0 12px } .best.lead p.muted { color:#b9d3ee } .best button { min-height:34px; padding:4px 12px }
 .best { flex:1 1 200px }
+/* The app draws its own top edge: only the part below the window buttons scrolls. */
+body { scrollbar-color:#1f4a78 transparent }
+html[data-titlebar] { height:100%; overflow:hidden } html[data-titlebar] body { position:fixed; inset:36px 0 0; min-height:0; overflow:auto }
+.titlebar { position:fixed; inset:0 0 auto; height:36px; -webkit-app-region:drag }
+.tile.lead { flex-basis:45% }

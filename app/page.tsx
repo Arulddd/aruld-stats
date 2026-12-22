@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Match, MODES } from '@/lib/types'
 import { byDate, fmt } from '@/lib/stats'
+import { toTop } from '@/components/Titlebar'
 import Brand from '@/components/Brand'
 import AddMatch, { EditMatch } from '@/components/AddMatch'
 import Form from '@/components/Form'
@@ -19,6 +20,7 @@ type Tab = keyof typeof TABS | 'add'
 export default function Page() {
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [player, setPlayer] = useState<string | null | undefined>(undefined)
+  const [reopen, setReopen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<Tab>('form')
@@ -35,14 +37,14 @@ export default function Page() {
   }, [])
   useEffect(() => {
     load()
-    fetch('/api/player').then(r => r.json()).then(d => setPlayer(d.player ?? null)).catch(() => setPlayer(null))
+    fetch('/api/player').then(r => r.json()).then(d => { setPlayer(d.player ?? null); setReopen(!!d.reopen) }).catch(() => setPlayer(null))
   }, [load])
 
 
   if (player === undefined) return null
   if (player === null || renaming) return <PlayerName current={player} onSaved={n => { setPlayer(n); setRenaming(false) }} onCancel={player ? () => setRenaming(false) : undefined} />
 
-  const go = (t: Tab) => { setEditing(null); setTab(t); window.scrollTo(0, 0) }
+  const go = (t: Tab) => { setEditing(null); setTab(t); toTop() }
   const saved = async () => { await load(); go('matches') }
   const added = async (m: Match, more: boolean) => {
     const fresh = newBests(m, matches ?? []).map(b => ({ ...b, match: m }))
@@ -67,6 +69,7 @@ export default function Page() {
       <button className="primary" onClick={() => go('add')}>{queued ? `Add matches (${queued})` : 'Add matches'}</button>
     </header>
     <UpdateBanner />
+    {reopen && <aside className="update"><p><b>One more step.</b> Close Stat Fiend and open it again to finish the update.</p></aside>}
     <main>
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
