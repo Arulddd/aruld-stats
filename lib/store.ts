@@ -34,18 +34,37 @@ function change<T>(fn: (list: Match[]) => { list: Match[]; out: T }): Promise<T>
   return job
 }
 
-/** The player's in-game name: what they entered, or the one this copy was made for, or null. */
-const settings = path.join(dir, 'settings.json')
-export async function player(): Promise<string | null> {
-  try { return text(JSON.parse(await readFile(settings, 'utf8')).player, 40) } catch { return text(process.env.STATS_PLAYER, 40) }
+type Settings = { player?: string; share?: boolean; id?: string }
+const settingsFile = path.join(dir, 'settings.json'), adminFile = path.join(dir, 'admin.json')
+export async function settings(): Promise<Settings> {
+  try { return JSON.parse(await readFile(settingsFile, 'utf8')) ?? {} } catch { return {} }
 }
+let saving: Promise<unknown> = Promise.resolve()
+export function updateSettings(patch: Settings): Promise<void> {
+  const job = saving.then(async () => {
+    const next = { ...(await settings()), ...patch }
+    await mkdir(dir, { recursive: true })
+    await writeFile(settingsFile + '.tmp', JSON.stringify(next))
+    await rename(settingsFile + '.tmp', settingsFile)
+  })
+  saving = job.catch(() => {})
+  return job
+}
+/** The player's in-game name: what they entered, or the one this copy was made for, or null. */
+export const player = async (): Promise<string | null> => text((await settings()).player, 40) ?? text(process.env.STATS_PLAYER, 40)
 export async function setPlayer(v: unknown) {
   const name = text(typeof v === 'string' ? bareName(v) : v, 40)
   if (!name) throw new TypeError('Enter your in-game name.')
-  await mkdir(dir, { recursive: true })
-  await writeFile(settings + '.tmp', JSON.stringify({ player: name }))
-  await rename(settings + '.tmp', settings)
+  await updateSettings({ player: name })
   return name
+}
+/** Only Aruld's PC has this file. It's what makes the Admin tab appear. */
+export async function adminKey(): Promise<string | null> {
+  try { return text(JSON.parse(await readFile(adminFile, 'utf8')).key, 200) } catch { return null }
+}
+export async function setAdminKey(key: string) {
+  await mkdir(dir, { recursive: true })
+  await writeFile(adminFile, JSON.stringify({ key }), { mode: 0o600 })
 }
 
 const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)

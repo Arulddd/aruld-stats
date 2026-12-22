@@ -8,6 +8,8 @@ import AddMatch, { EditMatch } from '@/components/AddMatch'
 import Form from '@/components/Form'
 import Matches from '@/components/Matches'
 import Lobby from '@/components/Lobby'
+import Admin, { AdminUnlock } from '@/components/Admin'
+import { SharingQuestion, useSharing } from '@/components/Sharing'
 import Profile from '@/components/Profile'
 import { OpenPlayer } from '@/components/PlayerLink'
 import { ME } from '@/lib/profile'
@@ -18,11 +20,12 @@ import PlayerName from '@/components/PlayerName'
 import Footer, { UpdateBanner } from '@/components/Updater'
 
 const TABS = { form: 'Form', matches: 'Matches', lobby: 'Lobby', bests: 'Bests', profile: 'Profile' } as const
-type Tab = keyof typeof TABS | 'add'
+type Tab = keyof typeof TABS | 'add' | 'admin'
 
 export default function Page() {
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [player, setPlayer] = useState<string | null | undefined>(undefined)
+  const [admin, setAdmin] = useState(false), sharing = useSharing()
   const [reopen, setReopen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [error, setError] = useState('')
@@ -41,6 +44,7 @@ export default function Page() {
   }, [])
   useEffect(() => {
     load()
+    fetch('/api/admin?probe').then(r => r.json()).then(d => setAdmin(d.enabled === true)).catch(() => {})
     fetch('/api/player').then(r => r.json()).then(d => { setPlayer(d.player ?? null); setReopen(!!d.reopen) }).catch(() => setPlayer(null))
   }, [load])
 
@@ -70,11 +74,13 @@ export default function Page() {
       <nav aria-label="Main">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(t =>
           <button key={t} className="tab" aria-current={tab === t ? 'page' : undefined} onClick={() => go(t)}>{TABS[t]}</button>)}
+        {admin && <button className="tab" aria-current={tab === 'admin' ? 'page' : undefined} onClick={() => go('admin')}>Admin</button>}
       </nav>
       <button className="primary" onClick={() => go('add')}>{queued ? `Add matches (${queued})` : 'Add matches'}</button>
     </header>
     <UpdateBanner />
     {reopen && <aside className="update"><p><b>One more step.</b> Close Stat Fiend and open it again to finish the update.</p></aside>}
+    {sharing.available && sharing.share === null && <SharingQuestion player={player} choose={sharing.choose} />}
     <OpenPlayer.Provider value={openPlayer}><main>
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
@@ -86,6 +92,7 @@ export default function Page() {
       </aside>}
       {editing ? <EditMatch key={editing.id} match={editing} existing={matches ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
         : tab === 'add' ? null
+        : tab === 'admin' ? <Admin />
         : !matches ? !error && <p className="muted">Loading your matches…</p>
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
         : tab === 'form' ? <Form matches={matches} />
@@ -94,6 +101,7 @@ export default function Page() {
         : tab === 'bests' ? <Bests matches={matches} />
         : <Profile key={who.id} matches={matches} id={who.id} myName={player} onBack={who.from ? () => go(who.from!) : undefined} />}
     </main></OpenPlayer.Provider>
-    <Footer player={player} onRename={() => setRenaming(true)} />
+    <AdminUnlock onUnlocked={() => { setAdmin(true); go('admin') }} />
+    <Footer sharing={sharing} player={player} onRename={() => setRenaming(true)} />
   </>
 }

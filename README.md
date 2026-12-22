@@ -12,7 +12,7 @@ Windows may show a blue warning because the app isn't signed. Click **More info*
 2. Upload a screenshot of the scoreboard, check the numbers and save.
 3. See your form, trends and best maps for each mode.
 
-Screenshots are read on your PC and never uploaded. The app only goes online to check this page for new versions.
+Screenshots are read on your PC and never uploaded. The app goes online to check this page for new versions. If you say yes when it asks, it also tells Aruld you're using it: your in-game name, the app version and when you were last on. Your matches and stats are never sent, and you can switch it off at the bottom of the app.
 
 ## Taking screenshots
 

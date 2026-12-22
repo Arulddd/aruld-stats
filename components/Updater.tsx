@@ -37,12 +37,13 @@ export function UpdateBanner() {
   </aside>
 }
 
-export default function Footer({ player, onRename }: { player: string; onRename: () => void }) {
+export default function Footer({ player, onRename, sharing }: { player: string; onRename: () => void; sharing: { available: boolean; share: boolean | null; choose: (v: boolean) => void } }) {
   const [version, setVersion] = useState('')
   useEffect(() => { window.aruldApp?.version().then(setVersion) }, [])
   return <footer className="foot">
     <span>Tracking <b>{player}</b></span>
     <button onClick={onRename}>Change name</button>
     {version && <span>Version {version}</span>}
+    {sharing.available && sharing.share !== null && <label className="inline tick"><input type="checkbox" checked={sharing.share} onChange={e => sharing.choose(e.target.checked)} />Let Aruld see I’m using the app (name, version and when)</label>}
   </footer>
 }

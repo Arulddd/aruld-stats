@@ -134,3 +134,7 @@ html[data-titlebar] { height:100%; overflow:hidden } html[data-titlebar] body { 
 .versus i::before { content:""; position:absolute; inset:3px auto 3px 50%; width:var(--w); background:linear-gradient(90deg,var(--deep),var(--neon)) } .versus i.under::before { left:auto; right:50%; background:linear-gradient(270deg,#7c2a1c,var(--coral)) }
 .versus b { font:700 23px/1 var(--head); text-align:right }
 @media (max-width:760px) { .pair { grid-template-columns:1fr } .who h1 { font-size:52px } .versus li { grid-template-columns:86px 1fr 56px; gap:10px } .tile.four { flex-basis:140px } .tile.four dd:not(.delta) { font-size:44px } }
+.ask p { flex:1 1 420px; margin-left:8px } .ask button:not(.primary) { border-color:#5f9ae8 }
+.tick { margin-left:auto; cursor:pointer } input[type=checkbox] { accent-color:var(--neon); width:18px; height:18px; min-height:0; padding:0; flex:none }
+.unlock { width:min(460px,92vw) } .tile.first { background:linear-gradient(150deg,#0a4fd0,#062257 45%,#040d1e) } .tile.first dt { color:#cfe4fa }
+.on,.off { display:inline-block; width:10px; height:10px; margin-right:10px; border-radius:50% } .on { background:var(--good); box-shadow:0 0 8px var(--good) } .off { background:#33485f }
