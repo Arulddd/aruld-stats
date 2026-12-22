@@ -47,13 +47,14 @@ export function againstLobby(os: Outing[], mode: Mode) {
     return lobby ? [{ label, diff: 100 * (own / lobby - 1) }] : []
   })
 }
+/** Who they play with or against. Each record belongs to the player on that row, so opponents who beat us show as winning. */
 export function company(ms: Match[], key: string, side: 'with' | 'against') {
   const g = new Map<string, { key: string; name: string; os: Outing[] }>()
   for (const o of outings(ms, key)) for (const p of o.match.players) {
     const k = keyOf(p)
     if (!k || k === key || (p.side === o.p.side) !== (side === 'with')) continue
     const e = g.get(k) ?? { key: k, name: bareName(p.name), os: [] }
-    e.os.push(o); g.set(k, e)
+    e.os.push({ match: o.match, p, result: side === 'with' ? o.result : flip[o.result] }); g.set(k, e)
   }
   return [...g.values()].sort((a, b) => b.os.length - a.os.length)
 }

@@ -3,5 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Player profiles. See yours in the new Profile tab, or click any name to see theirs.
-- The averages on Form are now just your last five maps.
+- Opponents on a profile now show their own wins and losses, not yours.
