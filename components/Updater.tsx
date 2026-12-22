@@ -8,14 +8,20 @@ declare global { interface Window { aruldApp?: Bridge } }
 
 const failed = (): Result => ({ error: 'The update didn’t install. Nothing has changed.' })
 
-/** Checks when the app opens and every few hours after, and offers the update at the top of the page. */
+/** Checks when the app opens, every five minutes, and when you come back to the window. Offers the update at the top of the page. */
 export function UpdateBanner() {
   const [found, setFound] = useState<Found | null>(null), [later, setLater] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false)
   useEffect(() => {
-    const look = () => window.aruldApp?.check().then(f => f && setFound(f)).catch(() => {})
+    let last = 0
+    const look = () => {
+      if (Date.now() - last < 60_000) return // clicking in and out shouldn't pester GitHub
+      last = Date.now()
+      window.aruldApp?.check().then(f => f && setFound(f)).catch(() => {})
+    }
     look()
-    const t = setInterval(look, 4 * 60 * 60 * 1000)
-    return () => clearInterval(t)
+    const t = setInterval(look, 5 * 60_000)
+    window.addEventListener('focus', look)
+    return () => { clearInterval(t); window.removeEventListener('focus', look) }
   }, [])
   if (!found || later === found.version) return null
   async function update() {
