@@ -15,7 +15,7 @@ async function open() {
   return { app, page: await app.firstWindow() }
 }
 async function read(page) {
-  await page.click('header button:text("Add match")')
+  await page.click('header button:text("Add matches")')
   await page.setInputFiles('input[type=file]', path.join(import.meta.dirname, 'scoreboard.png'))
   await page.waitForSelector('text=Check and save', { timeout: 90000 })
   assert.equal(await page.locator('tr.me input').first().inputValue(), 'Tester')
@@ -27,7 +27,7 @@ await page.waitForSelector('text=What’s your Call of Duty name?', { timeout: 6
 await page.fill('.welcome input', 'Tester'); await page.click('text=Start tracking')
 await page.waitForSelector('text=No matches yet')
 await read(page)
-await page.click('text=Save match'); await page.waitForSelector('h1:text("Matches")')
+await page.click('text=Save match'); await page.waitForSelector('h1:text-is("Matches")')
 console.log('ok: asks for a name, reads a scoreboard, saves it')
 await app.close()
 

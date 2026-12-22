@@ -3,4 +3,6 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Average deaths are now whole numbers, like kills.
+- Add a whole night's screenshots at once and check them one by one.
+- Share any match as a picture for Discord or socials.
+- A Bests page with your personal bests, and a callout when you beat one.

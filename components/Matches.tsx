@@ -4,6 +4,7 @@ import { Match, MODES } from '@/lib/types'
 import { fmt, meIn, ratio } from '@/lib/stats'
 import { shortDate } from './Form'
 import Scoreboard from './Scoreboard'
+import ShareButton from './Share'
 
 export default function Matches({ matches, onEdit, onDelete }: { matches: Match[]; onEdit: (m: Match) => void; onDelete: (m: Match) => void }) {
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -21,6 +22,7 @@ export default function Matches({ matches, onEdit, onDelete }: { matches: Match[
         <Scoreboard match={m} />
         {m.notes && <p>{m.notes}</p>}
         <div className="row start">
+          {me && <ShareButton match={m} matches={matches} />}
           <button onClick={() => onEdit(m)}>Edit match</button>
           {confirming === m.id ? <><button className="danger" onClick={() => onDelete(m)}>Delete for good</button><button className="quiet" onClick={() => setConfirming(null)}>Keep it</button></>
             : <button className="quiet" onClick={() => setConfirming(m.id!)}>Delete match</button>}

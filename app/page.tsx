@@ -1,16 +1,19 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { Match } from '@/lib/types'
-import { byDate } from '@/lib/stats'
+import { Match, MODES } from '@/lib/types'
+import { byDate, fmt } from '@/lib/stats'
 import Brand from '@/components/Brand'
-import AddMatch from '@/components/AddMatch'
+import AddMatch, { EditMatch } from '@/components/AddMatch'
 import Form from '@/components/Form'
 import Matches from '@/components/Matches'
 import Lobby from '@/components/Lobby'
+import Bests from '@/components/Bests'
+import ShareButton from '@/components/Share'
+import { NewBest, newBests } from '@/lib/bests'
 import PlayerName from '@/components/PlayerName'
 import Footer, { UpdateBanner } from '@/components/Updater'
 
-const TABS = { form: 'Form', matches: 'Matches', lobby: 'Lobby' } as const
+const TABS = { form: 'Form', matches: 'Matches', lobby: 'Lobby', bests: 'Bests' } as const
 type Tab = keyof typeof TABS | 'add'
 
 export default function Page() {
@@ -20,6 +23,8 @@ export default function Page() {
   const [error, setError] = useState('')
   const [tab, setTab] = useState<Tab>('form')
   const [editing, setEditing] = useState<Match | null>(null)
+  const [queued, setQueued] = useState(0)
+  const [records, setRecords] = useState<(NewBest & { match: Match })[]>([])
 
 
   const load = useCallback(async () => {
@@ -37,8 +42,15 @@ export default function Page() {
   if (player === undefined) return null
   if (player === null || renaming) return <PlayerName current={player} onSaved={n => { setPlayer(n); setRenaming(false) }} onCancel={player ? () => setRenaming(false) : undefined} />
 
-  const go = (t: Tab) => { setEditing(null); setTab(t) }
+  const go = (t: Tab) => { setEditing(null); setTab(t); window.scrollTo(0, 0) }
   const saved = async () => { await load(); go('matches') }
+  const added = async (m: Match, more: boolean) => {
+    const fresh = newBests(m, matches ?? []).map(b => ({ ...b, match: m }))
+    // In a batch, a later map can beat a record set a minute ago: show only the one that stands.
+    setRecords(old => [...old.filter(o => o.match.mode !== m.mode || !fresh.some(f => f.id === o.id)), ...fresh])
+    await load()
+    if (!more) go('matches')
+  }
   const remove = async (m: Match) => {
     const res = await fetch('/api/matches?id=' + encodeURIComponent(m.id!), { method: 'DELETE' }).catch(() => null)
     if (!res?.ok) setError('That match couldn’t be deleted. Close the app, open it again and retry.')
@@ -52,17 +64,26 @@ export default function Page() {
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(t =>
           <button key={t} className="tab" aria-current={tab === t ? 'page' : undefined} onClick={() => go(t)}>{TABS[t]}</button>)}
       </nav>
-      <button className="primary" onClick={() => go('add')}>Add match</button>
+      <button className="primary" onClick={() => go('add')}>{queued ? `Add matches (${queued})` : 'Add matches'}</button>
     </header>
     <UpdateBanner />
     <main>
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
-      {tab === 'add' ? <AddMatch key={editing?.id ?? 'new'} initial={editing} existing={matches ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
+      {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
+      <div hidden={tab !== 'add' || !!editing}><AddMatch active={tab === 'add' && !editing} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
+      {tab === 'matches' && !editing && records.length > 0 && <aside className="records" role="status">
+        <h2>New personal best{records.length > 1 && 's'}</h2>
+        <ul>{records.map(r => <li key={r.match.mode + r.id}><b>{fmt(r.value, r.dp)}</b><span>{r.label}, {MODES[r.match.mode].label}{r.match.map && ' on ' + r.match.map}<small>Your best was {fmt(r.before, r.dp)}</small></span><ShareButton match={r.match} matches={matches ?? []} /></li>)}</ul>
+        <button className="quiet" onClick={() => setRecords([])}>Close</button>
+      </aside>}
+      {editing ? <EditMatch key={editing.id} match={editing} existing={matches ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
+        : tab === 'add' ? null
         : !matches ? !error && <p className="muted">Loading your matches…</p>
-        : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add match</button></section>
+        : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
         : tab === 'form' ? <Form matches={matches} />
-        : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('add') }} onDelete={remove} />
-        : <Lobby matches={matches} />}
+        : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('matches') }} onDelete={remove} />
+        : tab === 'lobby' ? <Lobby matches={matches} />
+        : <Bests matches={matches} />}
     </main>
     <Footer player={player} onRename={() => setRenaming(true)} />
   </>

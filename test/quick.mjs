@@ -15,5 +15,11 @@ assert.equal((await post('/api/player', JSON.stringify({ player: 'Tester' }))).p
 const { reading } = await post('/api/read', readFileSync(path.join(root, 'test', 'scoreboard.png')), 'application/octet-stream')
 assert.deepEqual([reading.mode, reading.map, reading.left_score, reading.right_score], ['hardpoint', 'LOTUS', 228, 250])
 assert.deepEqual(reading.left_players.map(p => [p.score, p.kills, p.obj_time]), [[8440, 41, 157], [4985, 27, 52], [4405, 32, 49], [4230, 23, 80]])
+if (process.platform === 'win32') {
+  const { execFileSync } = await import('node:child_process')
+  assert.deepEqual(await post('/api/copy', readFileSync(path.join(root, 'app', 'icon.png')), 'application/octet-stream'), { ok: true })
+  assert.equal(execFileSync('powershell.exe', ['-NoProfile', '-STA', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Clipboard]::GetImage().Width'], { encoding: 'utf8' }).trim(), '256')
+  console.log('ok: copies a picture to the clipboard')
+}
 console.log('ok: starts, saves a name and reads a scoreboard')
 child.disconnect()

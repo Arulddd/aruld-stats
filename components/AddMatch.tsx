@@ -10,45 +10,97 @@ function blankMatch(myName: string): Match {
   return { played_on: localDate(new Date()), mode: 'hardpoint', map: null, match_type: 'league', opponent: null, score_us: 0, score_them: 0, result: 'draw', notes: null, players }
 }
 
-type Props = { initial: Match | null; existing: Match[]; myName: string; onSaved: () => void; onCancel: () => void }
-export default function AddMatch({ initial, existing, myName, onSaved, onCancel }: Props) {
-  const [m, setM] = useState<Match | null>(initial)
-  const [shot, setShot] = useState(''), [warnings, setWarnings] = useState<string[]>([])
-  const [error, setError] = useState(''), [busy, setBusy] = useState<'' | 'reading' | 'saving'>('')
-  const picker = useRef<HTMLInputElement>(null)
+type Item = { key: number; file: File; url: string; state: 'waiting' | 'ready' | 'failed'; match?: Match; warnings: string[]; error?: string }
+type Last = Pick<Match, 'played_on' | 'opponent' | 'match_type'>
 
-  const read = useCallback(async (file: File) => {
-    setError(''); setBusy('reading')
-    try {
-      setShot(URL.createObjectURL(file))
-      const res = await fetch('/api/read', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file }).catch(() => { throw new Error('The app has stopped. Close it and open it again.') })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body.error ?? 'The screenshot couldn’t be read. Try again, or enter it by hand.')
-      const out = toMatch(body.reading, localDate(new Date(file.lastModified || Date.now())), myName)
-      setM(out.match); setWarnings(out.warnings)
-    } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong. Try again.') }
-    setBusy('')
-  }, [myName])
+async function readShot(file: File, myName: string) {
+  const res = await fetch('/api/read', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file }).catch(() => { throw new Error('The app has stopped. Close it and open it again.') })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.error ?? 'The screenshot couldn’t be read. Skip it, or enter it by hand.')
+  return toMatch(body.reading, localDate(new Date(file.lastModified || Date.now())), myName)
+}
 
+type AddProps = { active: boolean; existing: Match[]; myName: string; onQueue: (left: number) => void; onSaved: (m: Match, more: boolean) => Promise<void>; onDone: () => void }
+/** Takes one screenshot or a whole night's worth. They're read in the background while you check them one at a time. */
+export default function AddMatch({ active, existing, myName, onQueue, onSaved, onDone }: AddProps) {
+  const [items, setItems] = useState<Item[]>([]), [total, setTotal] = useState(0), [byHand, setByHand] = useState(false), [last, setLast] = useState<Last | null>(null)
+  const picker = useRef<HTMLInputElement>(null), next = useRef(0), reading = useRef(false)
+
+  const add = useCallback((list: Iterable<File>) => {
+    const files = [...list].sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name))
+    if (!files.length) return
+    setTotal(t => t + files.length)
+    setItems(old => [...old, ...files.map((file): Item => ({ key: next.current++, file, url: URL.createObjectURL(file), state: 'waiting', warnings: [] }))])
+  }, [])
+
+  useEffect(() => { onQueue(items.length) }, [items.length, onQueue])
   useEffect(() => {
-    if (m) return
-    const paste = (e: ClipboardEvent) => { const f = [...(e.clipboardData?.files ?? [])].find(f => f.type.startsWith('image/')); if (f) read(f) }
+    const item = items.find(i => i.state === 'waiting')
+    if (!item || reading.current) return
+    reading.current = true
+    readShot(item.file, myName).then(
+      out => ({ state: 'ready' as const, ...out }),
+      e => ({ state: 'failed' as const, error: e instanceof Error ? e.message : 'The screenshot couldn’t be read.' }),
+    ).then(patch => { reading.current = false; setItems(old => old.map(i => (i.key === item.key ? { ...i, ...patch } : i))) })
+  }, [items, myName])
+  useEffect(() => {
+    if (!active || items.length || byHand) return
+    const paste = (e: ClipboardEvent) => add([...(e.clipboardData?.files ?? [])].filter(f => f.type.startsWith('image/')))
     window.addEventListener('paste', paste)
     return () => window.removeEventListener('paste', paste)
-  }, [m, read])
+  }, [active, items.length, byHand, add])
 
-  if (!m) return <>
-    <h1>Add match</h1>
-    <div className="drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && !busy) read(f) }}>
-      {shot && <img src={shot} alt="Your screenshot" />}
-      {busy ? <p role="status">Reading the scoreboard…</p> : <>
-        <p>Drop a scoreboard here, paste it with Ctrl+V, or choose a file.</p>
-        <button className="primary" onClick={() => picker.current?.click()}>Choose screenshot</button>
-        <button className="quiet" onClick={() => setM(blankMatch(myName))}>Enter by hand</button></>}
-      <input ref={picker} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) read(f); e.target.value = '' }} />
+  const item = items[0], number = total - items.length + 1
+  const drop = () => {
+    URL.revokeObjectURL(item.url)
+    setItems(old => old.slice(1))
+    if (items.length === 1) { setTotal(0); setLast(null); if (total > 1) onDone() }
+  }
+  const saved = async (m: Match) => {
+    setLast({ played_on: m.played_on, opponent: m.opponent, match_type: m.match_type })
+    await onSaved(m, items.length > 1)
+    if (item) drop(); else setByHand(false)
+  }
+
+  if (!item && byHand) return <Review title="Enter a match" match={blankMatch(myName)} existing={existing} myName={myName} onSaved={saved} onCancel={() => setByHand(false)} cancel="Cancel" />
+  if (!item) return <>
+    <h1>Add matches</h1>
+    <div className="drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); add(e.dataTransfer.files) }}>
+      <p>Drop your scoreboards here, one or a whole night’s worth. You can also paste one with Ctrl+V.</p>
+      <button className="primary" onClick={() => picker.current?.click()}>Choose screenshots</button>
+      <button className="quiet" onClick={() => setByHand(true)}>Enter by hand</button>
+      <input ref={picker} type="file" accept="image/*" multiple hidden onChange={e => { add(e.target.files ?? []); e.target.value = '' }} />
     </div>
-    {error && <p className="alert" role="alert">{error}</p>}
   </>
+
+  const many = total > 1, title = many ? `Match ${number} of ${total}` : 'Check and save'
+  const read = items.filter(i => i.state !== 'waiting').length
+  const progress = many && <div className="progress"><progress max={total} value={number - 1} aria-label="Matches checked" /><span className="muted">{items.length === 1 ? 'Last one' : read === items.length ? `${items.length} left to check` : `${items.length} left to check, ${items.length - read} still being read`}</span></div>
+  if (item.state !== 'ready') return <>
+    <h1>{title}</h1>{progress}
+    <div className="drop"><img src={item.url} alt="Your screenshot" />
+      {item.state === 'waiting' ? <p role="status">Reading the scoreboard…</p> : <>
+        <p className="alert" role="alert">{item.error}</p>
+        <button className="primary" onClick={() => setItems(old => old.map((i, n) => (n ? i : { ...i, state: 'ready', match: { ...blankMatch(myName), played_on: localDate(new Date(i.file.lastModified || Date.now())) } })))}>Enter by hand</button>
+        <button className="quiet" onClick={drop}>{many ? 'Skip this one' : 'Try another'}</button></>}
+    </div>
+  </>
+  const same = last && last.played_on === item.match!.played_on
+  return <Review key={item.key} title={title} progress={progress} shot={item.url} existing={existing} myName={myName} onSaved={saved} onCancel={drop} cancel={many ? 'Skip this one' : 'Cancel'}
+    save={items.length > 1 ? 'Save and next' : undefined}
+    match={same ? { ...item.match!, opponent: last.opponent, match_type: last.match_type } : item.match!}
+    warnings={same && last.opponent ? [...item.warnings, `Opponent copied from your last match: ${last.opponent}. Change it if this was a different team.`] : item.warnings} />
+}
+
+export function EditMatch({ match, existing, myName, onSaved, onCancel }: { match: Match; existing: Match[]; myName: string; onSaved: () => void; onCancel: () => void }) {
+  return <Review title="Edit match" match={match} existing={existing} myName={myName} onSaved={async () => onSaved()} onCancel={onCancel} cancel="Cancel" />
+}
+
+type Props = { title: string; match: Match; existing: Match[]; myName: string; onSaved: (m: Match) => Promise<void>; onCancel: () => void; cancel: string; save?: string; shot?: string; warnings?: string[]; progress?: React.ReactNode }
+function Review({ title, match, existing, myName, onSaved, onCancel, cancel, save: saveLabel = 'Save match', shot, warnings = [], progress }: Props) {
+  const [m, setM] = useState<Match>(match)
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  useEffect(() => { window.scrollTo(0, 0) }, [])
 
   const set = (patch: Partial<Match>) => setM({ ...m, ...patch })
   const setScore = (patch: { score_us?: number; score_them?: number }) => { const n = { ...m, ...patch }; setM({ ...n, result: suggestResult(n.score_us, n.score_them) }) }
@@ -62,7 +114,7 @@ export default function AddMatch({ initial, existing, myName, onSaved, onCancel 
   async function save() {
     if (!m!.players.some(p => p.is_me)) return setError('Pick your row with the “Me” button first.')
     if (!m!.played_on) return setError('Pick the date you played.')
-    setBusy('saving'); setError('')
+    setBusy(true); setError('')
     const allowed = new Set<StatKey>(cols.map(c => c.key))
     const players = m!.players.filter(p => p.name.trim() || p.is_me).map(p => {
       const q = { ...p, name: p.name.trim() || myName }
@@ -71,9 +123,8 @@ export default function AddMatch({ initial, existing, myName, onSaved, onCancel 
     })
     const res = await fetch('/api/matches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...m, players }) }).catch(() => null)
     const body = await res?.json().catch(() => null)
-    setBusy('')
-    if (!res?.ok) setError('The match wasn’t saved. ' + (body?.error ?? 'Close the app, open it again and retry.'))
-    else onSaved()
+    if (!res?.ok) { setBusy(false); return setError('The match wasn’t saved. ' + (body?.error ?? 'Close the app, open it again and retry.')) }
+    await onSaved({ ...m, id: body.id, players })
   }
   const team = (side: Side, title: string) => <div className={'team edit ' + side}><div className="scroll"><table>
     <thead><tr><th scope="col">{title}</th>{side === 'us' && <th scope="col">Me</th>}{cols.map(c => <th scope="col" key={c.key}>{c.label}</th>)}</tr></thead>
@@ -84,7 +135,7 @@ export default function AddMatch({ initial, existing, myName, onSaved, onCancel 
     </tr>)}</tbody></table></div></div>
 
   return <>
-    <h1>{initial ? 'Edit match' : 'Check and save'}</h1>
+    <h1>{title}</h1>{progress}
     {shot && <img className="shot" src={shot} alt="The screenshot being checked" />}
     {warnings.length > 0 && <ul className="notes">{warnings.map(w => <li key={w}>{w}</li>)}</ul>}
     {twin && <p className="alert">This looks like a match you’ve already saved. Check before saving it twice.</p>}
@@ -102,6 +153,6 @@ export default function AddMatch({ initial, existing, myName, onSaved, onCancel 
     <div className="teams wide">{team('us', 'Your team')}{team('them', 'Opponents')}</div>
     <label>Notes<textarea rows={2} value={m.notes ?? ''} onChange={e => set({ notes: e.target.value })} /></label>
     {error && <p className="alert" role="alert">{error}</p>}
-    <div className="row start"><button className="primary" disabled={!!busy} onClick={save}>{busy === 'saving' ? 'Saving…' : 'Save match'}</button><button className="quiet" onClick={onCancel}>Cancel</button></div>
+    <div className="row start"><button className="primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : saveLabel}</button><button className="quiet" disabled={busy} onClick={onCancel}>{cancel}</button></div>
   </>
 }

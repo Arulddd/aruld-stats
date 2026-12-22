@@ -4,6 +4,7 @@ import { Match, Mode, MODES, Player, StatKey } from '@/lib/types'
 import { byMap, fmt, killShare, killsPerRound, mean, meIn, ratio, record } from '@/lib/stats'
 import Filters, { TypeFilter } from './Filters'
 import Scoreboard from './Scoreboard'
+import ShareButton from './Share'
 import Trend from './Trend'
 
 export const shortDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
@@ -43,7 +44,7 @@ export default function Form({ matches }: { matches: Match[] }) {
     <h1 className="sr">Form</h1>
     <Filters mode={mode} setMode={setMode} type={type} setType={setType} />
     {!ms.length ? <p className="muted">No {MODES[mode].label} maps here yet.</p> : <>
-      <section className="hero"><h2>Latest map, {shortDate(ms[ms.length - 1].played_on)}</h2><Scoreboard match={ms[ms.length - 1]} /></section>
+      <section className="hero"><div className="row"><h2>Latest map, {shortDate(ms[ms.length - 1].played_on)}</h2><ShareButton match={ms[ms.length - 1]} matches={matches} /></div><Scoreboard match={ms[ms.length - 1]} /></section>
       <section>
         <div className="row"><h2>Averages per map</h2>
           <div className="streak"><span>Last {Math.min(10, ms.length)}, record {record(ms)} overall</span>
