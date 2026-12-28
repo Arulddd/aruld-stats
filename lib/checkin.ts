@@ -6,7 +6,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { player, settings, updateSettings } from './store'
 
-const CHECKIN_URL = process.env.STATS_CHECKIN_URL || ''
+const CHECKIN_URL = process.env.STATS_CHECKIN_URL || 'https://script.google.com/macros/s/AKfycbzow143w6XZfasMnksOlDwXjaF4wkGyxCve73au2AeIzFQWlF-k92YQ-8CnkL7_uL-tvw/exec'
 export const canShare = () => CHECKIN_URL !== ''
 export const appVersion = (): string => JSON.parse(readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')).version
 

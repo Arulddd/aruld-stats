@@ -21,5 +21,10 @@ if (process.platform === 'win32') {
   assert.equal(execFileSync('powershell.exe', ['-NoProfile', '-STA', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Clipboard]::GetImage().Width'], { encoding: 'utf8' }).trim(), '256')
   console.log('ok: copies a picture to the clipboard')
 }
+// Nothing is shared until they've been asked, and nobody gets the Admin tab without the key
+assert.deepEqual(await (await fetch(url + '/api/checkin')).json(), { available: true, share: null })
+assert.deepEqual(await (await fetch(url + '/api/admin?probe')).json(), { enabled: false })
+console.log('sheet, with a wrong key:', (await post('/api/admin', JSON.stringify({ key: 'wrong' }))).error)
+assert.equal(JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version, JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version)
 console.log('ok: starts, saves a name and reads a scoreboard')
 child.disconnect()
