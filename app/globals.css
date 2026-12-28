@@ -138,3 +138,5 @@ html[data-titlebar] { height:100%; overflow:hidden } html[data-titlebar] body { 
 .tick { margin-left:auto; cursor:pointer } input[type=checkbox] { accent-color:var(--neon); width:18px; height:18px; min-height:0; padding:0; flex:none }
 .unlock { width:min(460px,92vw) } .tile.first { background:linear-gradient(150deg,#0a4fd0,#062257 45%,#040d1e) } .tile.first dt { color:#cfe4fa }
 .on,.off { display:inline-block; width:10px; height:10px; margin-right:10px; border-radius:50% } .on { background:var(--good); box-shadow:0 0 8px var(--good) } .off { background:#33485f }
+.tab.admin { display:inline-flex; align-items:center; gap:7px; margin-left:10px; padding:5px 14px; min-height:0; border:1px solid #ffc24a; background:rgba(255,194,74,.1); color:#ffc24a }
+.tab.admin::after { display:none } .tab.admin:hover { background:rgba(255,194,74,.2); color:#ffd98a } .tab.admin[aria-current] { background:#ffc24a; color:#0a0a0a }

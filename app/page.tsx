@@ -74,7 +74,7 @@ export default function Page() {
       <nav aria-label="Main">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map(t =>
           <button key={t} className="tab" aria-current={tab === t ? 'page' : undefined} onClick={() => go(t)}>{TABS[t]}</button>)}
-        {admin && <button className="tab" aria-current={tab === 'admin' ? 'page' : undefined} onClick={() => go('admin')}>Admin</button>}
+        {admin && <button className="tab admin" aria-current={tab === 'admin' ? 'page' : undefined} onClick={() => go('admin')}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="2.5" y="7" width="11" height="8" rx="1" fill="currentColor" /></svg>Admin</button>}
       </nav>
       <button className="primary" onClick={() => go('add')}>{queued ? `Add matches (${queued})` : 'Add matches'}</button>
     </header>
