@@ -2,14 +2,14 @@
   --head:'Saira Condensed',sans-serif; }
 * { box-sizing:border-box }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 'Saira Variable',system-ui,sans-serif; font-variant-numeric:tabular-nums }
-main { max-width:1120px; margin:0 auto; padding:24px 20px 80px }
+main { max-width:var(--wide); margin:0 auto; padding:24px 20px 80px }
 .narrow { max-width:400px; padding-top:14vh }
 h1,h2 { font-family:var(--head); font-weight:700; line-height:1.1; margin:0 }
 h1 { font-size:40px; margin-bottom:20px } h2 { font-size:26px }
 section { margin-top:44px } section>h2 { margin-bottom:12px } p { max-width:70ch }
 .muted { color:var(--muted) }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-.top { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; max-width:1120px; margin:0 auto; padding:14px 20px }
+.top { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; max-width:var(--wide); margin:0 auto; padding:14px 20px }
 .top nav { display:flex; margin-right:auto }
 button,input,select,textarea { font:inherit; color:inherit }
 button { cursor:pointer; min-height:40px; padding:6px 16px; background:transparent; border:1px solid var(--line); border-radius:3px }
@@ -108,9 +108,9 @@ summary .num { font-size:27px } .result { font:700 21px/1 var(--head) }
 @media (max-width:760px) { .tiles { grid-template-columns:1fr 1fr; gap:8px } .tile { padding:12px } .tile dd { font-size:38px } .tile.lead { grid-column:auto } .tile.lead dd:not(.delta) { font-size:60px }
   .boardhead span { font-size:72px } .list .boardhead span { font-size:60px } .boardhead b { font-size:26px } .hero .board { padding:18px 10px 14px } td.bar { min-width:90px } h1 { font-size:40px } .trend { padding:12px } .top nav { margin-right:0 } }
 .tiles { display:flex; flex-wrap:wrap } .tile { flex:1 1 140px } .tile.lead { flex:1 1 42% }
-.foot { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; max-width:1120px; margin:0 auto; padding:0 20px 32px; color:var(--muted) } .foot .alert { margin:0; color:var(--ink) }
+.foot { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; max-width:var(--wide); margin:0 auto; padding:0 20px 32px; color:var(--muted) } .foot .alert { margin:0; color:var(--ink) }
 .welcome { max-width:620px; padding-top:5vh } .welcome>p { font-size:19px } .welcome input { font-size:24px; padding:12px 14px } .welcome .muted { margin:0 } .primary:disabled { filter:grayscale(.7) }
-.update { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; max-width:1080px; margin:10px auto 0; padding:12px 18px; background:linear-gradient(90deg,#0a4fd0,#062257 70%); clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px) } .update p { margin:0 auto 0 8px } .update .quiet { color:#cfe4fa } .update .alert { flex-basis:100% }
+.update { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; max-width:calc(var(--wide) - 40px); margin:10px auto 0; padding:12px 18px; background:linear-gradient(90deg,#0a4fd0,#062257 70%); clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px) } .update p { margin:0 auto 0 8px } .update .quiet { color:#cfe4fa } .update .alert { flex-basis:100% }
 [hidden] { display:none!important }
 .button { display:inline-flex; align-items:center; min-height:40px; padding:6px 16px; border:1px solid var(--line); color:inherit; text-decoration:none } .button:hover { border-color:var(--neon) }
 .progress { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin:-8px 0 20px } progress { appearance:none; width:min(320px,100%); height:8px; border:0; background:var(--line) } progress::-webkit-progress-bar { background:var(--line) } progress::-webkit-progress-value { background:linear-gradient(90deg,var(--deep),var(--neon)); transition:inline-size .25s }
@@ -155,3 +155,17 @@ h3 { font:700 25px/1.1 var(--head); margin:0 } .pickteam { font-size:18px; margi
 .list details>table.plain { width:calc(100% - 40px) } .weektiles .lead { flex-basis:24% } .seg+.scroll { margin-top:14px }
 .weak summary { display:list-item; width:fit-content; list-style:disclosure-closed inside; color:var(--ink); text-decoration:underline; text-underline-offset:4px } .weak[open] summary { list-style-type:disclosure-open }
 @media (max-width:1100px) { .tab { padding-inline:7px } .tab.admin { margin-left:4px; padding-inline:10px } .brand:not(.large) { margin-right:8px } }
+:root { --wide:1120px }
+.latestgoals { display:none }
+/* Big screens: the latest map and your averages sit side by side. */
+@media (min-width:1500px) {
+  :root { --wide:min(1720px,calc(100vw - 80px)) }
+  .dash { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); grid-template-rows:auto 1fr; gap:36px 32px; margin-top:28px } .dash section { margin-top:0 }
+  .dash .hero,.trendbox { grid-column:1 } .side { grid-column:2; grid-row:1/3 } .bymap { grid-column:1/-1 }
+  .side .tile { flex-basis:30% } .side .tile.lead { flex-basis:45% } .side .tile dd { font-size:44px } .side .tile.lead dd { font-size:84px }
+  .side .latestgoals { display:block; margin-top:32px } .latestgoals ul { list-style:none; margin:0; padding:0; display:grid; gap:8px }
+  .latestgoals li { display:flex; align-items:center; gap:18px; padding:12px 18px; background:linear-gradient(90deg,#0a1d38,#040a14); box-shadow:inset 4px 0 #31557e } .latestgoals li.hit { box-shadow:inset 4px 0 var(--good) } .latestgoals li b { font:700 26px/1 var(--head); min-width:74px; color:var(--muted) } .latestgoals .hit b { color:var(--good) }
+  .list { grid-template-columns:1fr 1fr; align-items:start; grid-auto-flow:dense } .list details[open] { grid-column:1/-1 }
+  .weekmodes { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:0 36px }
+}
+@media (min-width:1700px) { .teams.wide { grid-template-columns:1fr 1fr } }

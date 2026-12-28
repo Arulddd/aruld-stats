@@ -103,7 +103,7 @@ export default function Page() {
         : tab === 'admin' ? <Admin />
         : !matches ? !error && <p className="muted">Loading your matches…</p>
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
-        : tab === 'form' ? <Form matches={matches} />
+        : tab === 'form' ? <Form matches={matches} goals={extras.goals} onGoals={() => go('goals')} />
         : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('matches') }} onDelete={remove} />
         : tab === 'prep' ? <Prep matches={matches} extras={extras} />
         : tab === 'goals' ? <Goals matches={matches} extras={extras} />

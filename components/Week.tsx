@@ -23,10 +23,10 @@ export default function Week({ matches }: { matches: Match[] }) {
       {kd != null && <div className="tile"><dt>K/D</dt><dd>{fmt(kd, 2)}</dd></div>}
       {best && <div className="tile"><dt>Best map</dt><dd>{best.map ?? MODES[best.mode].label}</dd><dd className="delta">{meIn(best)!.kills ?? '–'} kills in {MODES[best.mode].label}, {best.score_us}-{best.score_them}</dd></div>}
     </dl>
-    {MODE_KEYS.filter(k => ms.some(m => m.mode === k)).map(k => { const n = ms.filter(m => m.mode === k), old = before?.matches.filter(m => m.mode === k) ?? []
+    <div className="weekmodes">{MODE_KEYS.filter(k => ms.some(m => m.mode === k)).map(k => { const n = ms.filter(m => m.mode === k), old = before?.matches.filter(m => m.mode === k) ?? []
       return <section key={k}><h2>{MODES[k].label}</h2><table className="plain change"><thead><tr><th scope="col">Average</th><th scope="col">This week ({n.length})</th><th scope="col">{before ? `Before (${old.length})` : 'Before'}</th><th scope="col">Change</th></tr></thead>
         <tbody>{weekChanges(ms, before?.matches ?? [], k).map(c => { const d = c.was == null ? null : +c.now.toFixed(c.dp) - +c.was.toFixed(c.dp), flat = d != null && +d.toFixed(c.dp) === 0
-          return <tr key={c.label}><th scope="row">{c.label}</th><td>{fmt(c.now, c.dp)}</td><td>{fmt(c.was, c.dp)}</td><td className={d == null || flat ? '' : d > 0 ? 'up' : 'down'}>{d == null ? '–' : flat ? 'Same' : `${d > 0 ? 'Up' : 'Down'} ${Math.abs(d).toFixed(c.dp)}`}</td></tr> })}</tbody></table></section> })}
+          return <tr key={c.label}><th scope="row">{c.label}</th><td>{fmt(c.now, c.dp)}</td><td>{fmt(c.was, c.dp)}</td><td className={d == null || flat ? '' : d > 0 ? 'up' : 'down'}>{d == null ? '–' : flat ? 'Same' : `${d > 0 ? 'Up' : 'Down'} ${Math.abs(d).toFixed(c.dp)}`}</td></tr> })}</tbody></table></section> })}</div>
     <p className="muted">{before ? `Compared with the last week you played, ${span(before.start)}.` : 'Your next week will be compared with this one.'} Your best map is the one where your score beat the lobby’s average by the most.</p>
   </>
 }
