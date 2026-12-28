@@ -5,20 +5,25 @@ import { bestsHeld } from '@/lib/bests'
 import { drawCard } from '@/lib/card'
 
 export default function ShareButton({ match, matches, quiet }: { match: Match; matches: Match[]; quiet?: boolean }) {
+  const file = ['stat-fiend', match.played_on, MODES[match.mode].label, match.map].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  return <SharePicture quiet={quiet} label="Share" file={file} draw={() => drawCard(match, bestsHeld(match, matches))} />
+}
+export function SharePicture({ label, file, draw, quiet }: { label: string; file: string; draw: () => Promise<Blob>; quiet?: boolean }) {
   const [open, setOpen] = useState(false)
-  return <><button className={quiet ? 'quiet' : undefined} onClick={() => setOpen(true)}>Share</button>
-    {open && <ShareDialog match={match} matches={matches} onClose={() => setOpen(false)} />}</>
+  return <><button className={quiet ? 'quiet' : undefined} onClick={() => setOpen(true)}>{label}</button>
+    {open && <ShareDialog label={label} file={file + '.png'} draw={draw} onClose={() => setOpen(false)} />}</>
 }
 
-function ShareDialog({ match, matches, onClose }: { match: Match; matches: Match[]; onClose: () => void }) {
+function ShareDialog({ label, file, draw, onClose }: { label: string; file: string; draw: () => Promise<Blob>; onClose: () => void }) {
+  const [make] = useState(() => draw) // drawn once, when opened
   const box = useRef<HTMLDialogElement>(null)
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null), [note, setNote] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false)
   useEffect(() => {
     let url = '', gone = false
     box.current?.showModal()
-    drawCard(match, bestsHeld(match, matches)).then(blob => { if (!gone) { url = URL.createObjectURL(blob); setCard({ blob, url }) } }, () => setError('The picture couldn’t be made. Close this and try again.'))
+    make().then(blob => { if (!gone) { url = URL.createObjectURL(blob); setCard({ blob, url }) } }, () => setError('The picture couldn’t be made. Close this and try again.'))
     return () => { gone = true; if (url) URL.revokeObjectURL(url) }
-  }, [match, matches])
+  }, [make])
   async function copy() {
     setBusy(true); setError(''); setNote('')
     const res = await fetch('/api/copy', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: card!.blob }).catch(() => null)
@@ -27,8 +32,7 @@ function ShareDialog({ match, matches, onClose }: { match: Match; matches: Match
     if (res?.ok) setNote('Copied. Paste it into Discord with Ctrl+V.')
     else setError(body?.error ?? 'The picture couldn’t be copied. Save it instead.')
   }
-  const file = ['stat-fiend', match.played_on, MODES[match.mode].label, match.map].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png'
-  return <dialog ref={box} className="share" onClose={onClose} aria-label="Share this match">
+  return <dialog ref={box} className="share" onClose={onClose} aria-label={label}>
     {card ? <img src={card.url} alt="Your share card" width={1200} height={675} /> : !error && <p className="muted">Making your card…</p>}
     {note && <p role="status">{note}</p>}
     {error && <p className="alert" role="alert">{error}</p>}

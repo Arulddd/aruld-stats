@@ -4,13 +4,16 @@ import { Match, MODES } from '@/lib/types'
 import { fmt, meIn, ratio } from '@/lib/stats'
 import { shortDate } from './Form'
 import Scoreboard from './Scoreboard'
+import SeriesList from './Series'
 import ShareButton from './Share'
 
 export default function Matches({ matches, onEdit, onDelete }: { matches: Match[]; onEdit: (m: Match) => void; onDelete: (m: Match) => void }) {
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [view, setView] = useState<'maps' | 'series'>('maps')
   return <>
     <h1>Matches</h1>
-    <div className="list">{[...matches].reverse().map(m => {
+    <div className="seg views" role="group" aria-label="Show"><button aria-pressed={view === 'maps'} onClick={() => setView('maps')}>Maps</button><button aria-pressed={view === 'series'} onClick={() => setView('series')}>Series</button></div>
+    {view === 'series' ? <SeriesList matches={matches} /> : <div className="list">{[...matches].reverse().map(m => {
       const me = meIn(m), kd = me ? ratio([me], 'kills') : null
       return <details key={m.id} className={m.result}>
         <summary>
@@ -28,6 +31,6 @@ export default function Matches({ matches, onEdit, onDelete }: { matches: Match[
             : <button className="quiet" onClick={() => setConfirming(m.id!)}>Delete match</button>}
         </div>
       </details>
-    })}</div>
+    })}</div>}
   </>
 }

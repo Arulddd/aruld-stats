@@ -6,6 +6,10 @@ import { toTop } from '@/components/Titlebar'
 import Brand from '@/components/Brand'
 import AddMatch, { EditMatch } from '@/components/AddMatch'
 import Form from '@/components/Form'
+import Prep from '@/components/Prep'
+import Goals, { GoalResults } from '@/components/Goals'
+import Week from '@/components/Week'
+import { useExtras } from '@/components/useExtras'
 import Matches from '@/components/Matches'
 import Lobby from '@/components/Lobby'
 import Admin, { AdminUnlock } from '@/components/Admin'
@@ -19,13 +23,13 @@ import { NewBest, newBests } from '@/lib/bests'
 import PlayerName from '@/components/PlayerName'
 import Footer, { UpdateBanner } from '@/components/Updater'
 
-const TABS = { form: 'Form', matches: 'Matches', lobby: 'Lobby', bests: 'Bests', profile: 'Profile' } as const
+const TABS = { form: 'Form', matches: 'Matches', prep: 'Prep', goals: 'Goals', week: 'Week', lobby: 'Lobby', bests: 'Bests', profile: 'Profile' } as const
 type Tab = keyof typeof TABS | 'add' | 'admin'
 
 export default function Page() {
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [player, setPlayer] = useState<string | null | undefined>(undefined)
-  const [admin, setAdmin] = useState(false), sharing = useSharing()
+  const [admin, setAdmin] = useState(false), sharing = useSharing(), extras = useExtras()
   const [reopen, setReopen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [error, setError] = useState('')
@@ -33,6 +37,7 @@ export default function Page() {
   const [editing, setEditing] = useState<Match | null>(null)
   const [who, setWho] = useState<{ id: string; from: Tab | null }>({ id: ME, from: null })
   const [queued, setQueued] = useState(0)
+  const [batch, setBatch] = useState<{ list: Match[]; open: boolean }>({ list: [], open: false })
   const [records, setRecords] = useState<(NewBest & { match: Match })[]>([])
 
 
@@ -59,6 +64,7 @@ export default function Page() {
     const fresh = newBests(m, matches ?? []).map(b => ({ ...b, match: m }))
     // In a batch, a later map can beat a record set a minute ago: show only the one that stands.
     setRecords(old => [...old.filter(o => o.match.mode !== m.mode || !fresh.some(f => f.id === o.id)), ...fresh])
+    setBatch(b => ({ list: b.open ? [...b.list, m] : [m], open: more }))
     await load()
     if (!more) go('matches')
   }
@@ -85,6 +91,8 @@ export default function Page() {
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
       <div hidden={tab !== 'add' || !!editing}><AddMatch active={tab === 'add' && !editing} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
+      {extras.error && <p className="alert" role="alert">{extras.error}</p>}
+      {tab === 'matches' && !editing && <GoalResults added={batch.list} goals={extras.goals} onClose={() => setBatch({ list: [], open: false })} />}
       {tab === 'matches' && !editing && records.length > 0 && <aside className="records" role="status">
         <h2>New personal best{records.length > 1 && 's'}</h2>
         <ul>{records.map(r => <li key={r.match.mode + r.id}><b>{fmt(r.value, r.dp)}</b><span>{r.label}, {MODES[r.match.mode].label}{r.match.map && ' on ' + r.match.map}<small>Your best was {fmt(r.before, r.dp)}</small></span><ShareButton match={r.match} matches={matches ?? []} /></li>)}</ul>
@@ -97,6 +105,9 @@ export default function Page() {
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
         : tab === 'form' ? <Form matches={matches} />
         : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('matches') }} onDelete={remove} />
+        : tab === 'prep' ? <Prep matches={matches} extras={extras} />
+        : tab === 'goals' ? <Goals matches={matches} extras={extras} />
+        : tab === 'week' ? <Week matches={matches} />
         : tab === 'lobby' ? <Lobby matches={matches} />
         : tab === 'bests' ? <Bests matches={matches} />
         : <Profile key={who.id} matches={matches} id={who.id} myName={player} onBack={who.from ? () => go(who.from!) : undefined} />}

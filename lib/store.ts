@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { copyFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
+import type { Goal } from './insights'
 import { Match, MODE_KEYS, Player, STAT_KEYS, bareName, blankPlayer } from './types'
 
 const dir = process.env.STATS_DIR || path.join(homedir(), 'AruldStats')
@@ -65,6 +66,43 @@ export async function adminKey(): Promise<string | null> {
 export async function setAdminKey(key: string) {
   await mkdir(dir, { recursive: true })
   await writeFile(adminFile, JSON.stringify({ key }), { mode: 0o600 })
+}
+
+export type Extras = { goals: Goal[]; notes: Record<string, string> }
+const extrasFile = path.join(dir, 'extras.json')
+export async function extras(): Promise<Extras> {
+  let raw: string
+  try { raw = await readFile(extrasFile, 'utf8') } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { goals: [], notes: {} }
+    throw e
+  }
+  try { const x = JSON.parse(raw); return { goals: Array.isArray(x.goals) ? x.goals : [], notes: x.notes && typeof x.notes === 'object' ? x.notes : {} } } catch {}
+  throw new Error(`Your saved goals and map notes are damaged, and nothing has been overwritten. Your matches are safe. To start them again, delete ${extrasFile}.`)
+}
+let extrasQueue: Promise<unknown> = Promise.resolve()
+function changeExtras(fn: (x: Extras) => Extras): Promise<Extras> {
+  const job = extrasQueue.then(async () => {
+    const next = fn(await extras())
+    await mkdir(dir, { recursive: true })
+    await writeFile(extrasFile + '.tmp', JSON.stringify(next, null, 1))
+    await rename(extrasFile + '.tmp', extrasFile)
+    return next
+  })
+  extrasQueue = job.catch(() => {})
+  return job
+}
+export function saveGoals(list: unknown) {
+  if (!Array.isArray(list) || list.length > 30) throw new TypeError('That’s too many goals. Remove one first.')
+  const goals = list.map((g: any): Goal => {
+    if (!MODE_KEYS.includes(g?.mode) || !text(g.metric, 30) || !Number.isFinite(g.target) || g.target <= 0 || g.target > 1e6) throw new TypeError('Enter a target above zero.')
+    return { id: text(g.id, 60) ?? randomUUID(), mode: g.mode, metric: g.metric, target: g.target }
+  })
+  return changeExtras(x => ({ ...x, goals }))
+}
+export function saveNote(key: unknown, note: unknown) {
+  const k = text(key, 100), n = text(note, 2000)
+  if (!k || !MODE_KEYS.some(m => k.startsWith(m + '|'))) throw new TypeError('Pick a map first.')
+  return changeExtras(x => { const notes = { ...x.notes }; if (n) notes[k] = n; else delete notes[k]; return { ...x, notes } })
 }
 
 const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)

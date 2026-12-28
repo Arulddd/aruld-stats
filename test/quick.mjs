@@ -21,6 +21,11 @@ if (process.platform === 'win32') {
   assert.equal(execFileSync('powershell.exe', ['-NoProfile', '-STA', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Clipboard]::GetImage().Width'], { encoding: 'utf8' }).trim(), '256')
   console.log('ok: copies a picture to the clipboard')
 }
+// Goals and map notes are kept, and one doesn't wipe the other
+await post('/api/extras', JSON.stringify({ goals: [{ mode: 'hardpoint', metric: 'kd', target: 1.1 }] }))
+const kept = await post('/api/extras', JSON.stringify({ key: 'snd|lotus', note: 'Watch the flank' }))
+assert.deepEqual([kept.goals.length, kept.goals[0].target, kept.notes], [1, 1.1, { 'snd|lotus': 'Watch the flank' }])
+assert.match((await post('/api/extras', JSON.stringify({ goals: [{ mode: 'hardpoint', metric: 'kd', target: 0 }] }))).error, /above zero/)
 // Nothing is shared until they've been asked, and nobody gets the Admin tab without the key
 assert.deepEqual(await (await fetch(url + '/api/checkin')).json(), { available: true, share: null })
 assert.deepEqual(await (await fetch(url + '/api/admin?probe')).json(), { enabled: false })

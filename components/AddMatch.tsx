@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Match, Mode, MODES, MODE_KEYS, Player, Side, StatKey, blankPlayer } from '@/lib/types'
 import { toTop } from './Titlebar'
+import { guessOpponent, opponents as teamsPlayed } from '@/lib/insights'
 import { suggestResult, toMatch } from '@/lib/reading'
 
 const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -110,7 +111,8 @@ function Review({ title, match, existing, myName, onSaved, onCancel, cancel, sav
   const wholeNumber = (s: string) => { const d = s.replace(/\D/g, '').slice(0, 6); return d === '' ? null : Number(d) }
   const twin = existing.find(x => x.id !== m.id && x.played_on === m.played_on && x.mode === m.mode && x.score_us === m.score_us && x.score_them === m.score_them
     && x.players.find(p => p.is_me)?.kills === m.players.find(p => p.is_me)?.kills)
-  const maps = [...new Set(existing.map(x => x.map).filter(Boolean))] as string[], opponents = [...new Set(existing.map(x => x.opponent).filter(Boolean))] as string[]
+  const maps = [...new Set(existing.map(x => x.map).filter(Boolean))] as string[], opponents = teamsPlayed(existing).map(t => t.name)
+  const guess = m.opponent?.trim() ? null : guessOpponent(m, existing), chips = m.opponent?.trim() ? [] : [...(guess ? [guess] : []), ...opponents.filter(o => o !== guess)].slice(0, 5)
 
   async function save() {
     if (!m!.players.some(p => p.is_me)) return setError('Pick your row with the “Me” button first.')
@@ -150,6 +152,7 @@ function Review({ title, match, existing, myName, onSaved, onCancel, cancel, sav
       <label>Their score<input inputMode="numeric" value={m.score_them} onChange={e => setScore({ score_them: wholeNumber(e.target.value) ?? 0 })} /></label>
       <label>Result<select value={m.result} onChange={e => set({ result: e.target.value as Match['result'] })}><option value="win">Win</option><option value="loss">Loss</option><option value="draw">Draw</option></select></label>
     </div>
+    {chips.length > 0 && <div className="chips"><span className="muted">{guess ? `This looks like ${guess}, from the players’ names.` : 'Teams you’ve played:'}</span>{chips.map(c => <button key={c} type="button" className={c === guess ? 'guess' : ''} onClick={() => set({ opponent: c })}>{c}</button>)}</div>}
     <datalist id="maps">{maps.map(x => <option key={x} value={x} />)}</datalist><datalist id="opponents">{opponents.map(x => <option key={x} value={x} />)}</datalist>
     <div className="teams wide">{team('us', 'Your team')}{team('them', 'Opponents')}</div>
     <label>Notes<textarea rows={2} value={m.notes ?? ''} onChange={e => set({ notes: e.target.value })} /></label>
