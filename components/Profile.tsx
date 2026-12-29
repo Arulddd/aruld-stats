@@ -4,6 +4,7 @@ import { Match, Mode, MODES, MODE_KEYS, StatKey, bareName } from '@/lib/types'
 import { byMap, fmt, mean, ratio, startMode } from '@/lib/stats'
 import { ME, Outing, againstLobby, company, myTeamIn, outings, recordOf, streakNow, topOfTeam, winRate } from '@/lib/profile'
 import Filters, { TypeFilter } from './Filters'
+import { BadgeList, RoleBox } from './Badges'
 import PlayerLink from './PlayerLink'
 import { shortDate } from './Form'
 
@@ -47,6 +48,7 @@ export default function Profile({ matches, id, myName, onBack }: { matches: Matc
     <div className="who"><div><h1>{name}</h1><p className="muted">{[tag, mine ? 'Your profile' : [together.length && `${plural(together.length, 'map')} on your team`, apart.length && `${plural(apart.length, 'map')} against you`].filter(Boolean).join(', ')].filter(Boolean).join(' ')}</p></div>
       {os.length > 0 && <div className="streak"><span>Last {Math.min(10, os.length)}</span>{os.slice(-10).map((o, i) => <i key={i} className={o.result} title={`${shortDate(o.match.played_on)}: ${o.result}`}>{o.result[0].toUpperCase()}</i>)}</div>}</div>
     <dl className="tiles">{tiles.map(t => <div key={t.label} className="tile four"><dt>{t.label}</dt><dd>{t.value}</dd>{t.note && <dd className="delta">{t.note}</dd>}</div>)}</dl>
+    <div className="honours"><RoleBox os={os} mine={mine} /><BadgeList matches={matches} id={id} /></div>
     <section><h2>By mode</h2><div className="scroll"><table className="plain">
       <thead><tr>{['Mode', 'Maps', 'Record', 'Kills', ...(known.length ? ['K/D', 'Elim/D'] : []), 'Score', 'Most kills'].map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead>
       <tbody>{MODE_KEYS.map(k => { const x = os.filter(o => o.match.mode === k); return x.length > 0 && <tr key={k}><th scope="row">{MODES[k].label}</th><td>{x.length}</td><td>{recordOf(x)}</td><td>{fmt(avg(x, 'kills'), 0)}</td>

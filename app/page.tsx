@@ -7,6 +7,7 @@ import Brand from '@/components/Brand'
 import AddMatch, { EditMatch } from '@/components/AddMatch'
 import Form from '@/components/Form'
 import Prep from '@/components/Prep'
+import { NewBadges } from '@/components/Badges'
 import Goals, { GoalResults } from '@/components/Goals'
 import Week from '@/components/Week'
 import { useExtras } from '@/components/useExtras'
@@ -37,6 +38,7 @@ export default function Page() {
   const [editing, setEditing] = useState<Match | null>(null)
   const [who, setWho] = useState<{ id: string; from: Tab | null }>({ id: ME, from: null })
   const [queued, setQueued] = useState(0)
+  const [hideBadges, setHideBadges] = useState(false)
   const [batch, setBatch] = useState<{ list: Match[]; open: boolean }>({ list: [], open: false })
   const [records, setRecords] = useState<(NewBest & { match: Match })[]>([])
 
@@ -64,6 +66,7 @@ export default function Page() {
     const fresh = newBests(m, matches ?? []).map(b => ({ ...b, match: m }))
     // In a batch, a later map can beat a record set a minute ago: show only the one that stands.
     setRecords(old => [...old.filter(o => o.match.mode !== m.mode || !fresh.some(f => f.id === o.id)), ...fresh])
+    setHideBadges(false)
     setBatch(b => ({ list: b.open ? [...b.list, m] : [m], open: more }))
     await load()
     if (!more) go('matches')
@@ -92,12 +95,15 @@ export default function Page() {
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
       <div hidden={tab !== 'add' || !!editing}><AddMatch active={tab === 'add' && !editing} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
       {extras.error && <p className="alert" role="alert">{extras.error}</p>}
+      <div className="callouts">
+      {tab === 'matches' && !editing && matches && !hideBadges && <NewBadges matches={matches} added={batch.list} onSee={() => go('profile')} onClose={() => setHideBadges(true)} />}
       {tab === 'matches' && !editing && <GoalResults added={batch.list} goals={extras.goals} onClose={() => setBatch({ list: [], open: false })} />}
       {tab === 'matches' && !editing && records.length > 0 && <aside className="records" role="status">
         <h2>New personal best{records.length > 1 && 's'}</h2>
         <ul>{records.map(r => <li key={r.match.mode + r.id}><b>{fmt(r.value, r.dp)}</b><span>{r.label}, {MODES[r.match.mode].label}{r.match.map && ' on ' + r.match.map}<small>Your best was {fmt(r.before, r.dp)}</small></span><ShareButton match={r.match} matches={matches ?? []} /></li>)}</ul>
         <button className="quiet" onClick={() => setRecords([])}>Close</button>
       </aside>}
+      </div>
       {editing ? <EditMatch key={editing.id} match={editing} existing={matches ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
         : tab === 'add' ? null
         : tab === 'admin' ? <Admin />

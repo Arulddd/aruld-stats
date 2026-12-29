@@ -3,4 +3,5 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- There's a Check for updates button at the bottom of the app, next to the version number. It tells you if you're up to date or if the check didn't work.
+- Role: each profile shows whether that player is more of a slayer or an objective player, compared with their teammates.
+- Badges: 15 to earn, shown on every player's profile. The maps you've already added count.
