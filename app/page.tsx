@@ -15,6 +15,8 @@ import Matches from '@/components/Matches'
 import Lobby from '@/components/Lobby'
 import Admin, { AdminUnlock } from '@/components/Admin'
 import { SharingQuestion, useSharing } from '@/components/Sharing'
+import KeyDesk from '@/components/KeyDesk'
+import { LicenceNote, Locked, useLicence } from '@/components/Licence'
 import Profile from '@/components/Profile'
 import { OpenPlayer } from '@/components/PlayerLink'
 import { ME } from '@/lib/profile'
@@ -30,7 +32,7 @@ type Tab = keyof typeof TABS | 'add' | 'admin'
 export default function Page() {
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [player, setPlayer] = useState<string | null | undefined>(undefined)
-  const [admin, setAdmin] = useState(false), sharing = useSharing(), extras = useExtras()
+  const [admin, setAdmin] = useState(false), sharing = useSharing(), extras = useExtras(), licence = useLicence()
   const [reopen, setReopen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [error, setError] = useState('')
@@ -68,7 +70,7 @@ export default function Page() {
     setRecords(old => [...old.filter(o => o.match.mode !== m.mode || !fresh.some(f => f.id === o.id)), ...fresh])
     setHideBadges(false)
     setBatch(b => ({ list: b.open ? [...b.list, m] : [m], open: more }))
-    await load()
+    await Promise.all([load(), licence.load()])
     if (!more) go('matches')
   }
   const remove = async (m: Match) => {
@@ -93,7 +95,8 @@ export default function Page() {
     <OpenPlayer.Provider value={openPlayer}><main>
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
-      <div hidden={tab !== 'add' || !!editing}><AddMatch active={tab === 'add' && !editing} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
+      {tab === 'add' && !editing && licence.locked && <Locked state={licence.state!} onDone={licence.load} />}
+      <div hidden={tab !== 'add' || !!editing || licence.locked}><AddMatch active={tab === 'add' && !editing && !licence.locked} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
       {extras.error && <p className="alert" role="alert">{extras.error}</p>}
       <div className="callouts">
       {tab === 'matches' && !editing && matches && !hideBadges && <NewBadges matches={matches} added={batch.list} onSee={() => go('profile')} onClose={() => setHideBadges(true)} />}
@@ -106,7 +109,7 @@ export default function Page() {
       </div>
       {editing ? <EditMatch key={editing.id} match={editing} existing={matches ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
         : tab === 'add' ? null
-        : tab === 'admin' ? <Admin />
+        : tab === 'admin' ? <><Admin /><KeyDesk /></>
         : !matches ? !error && <p className="muted">Loading your matches…</p>
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
         : tab === 'form' ? <Form matches={matches} goals={extras.goals} onGoals={() => go('goals')} />
@@ -119,6 +122,6 @@ export default function Page() {
         : <Profile key={who.id} matches={matches} id={who.id} myName={player} onBack={who.from ? () => go(who.from!) : undefined} />}
     </main></OpenPlayer.Provider>
     <AdminUnlock onUnlocked={() => { setAdmin(true); go('admin') }} />
-    <Footer sharing={sharing} player={player} onRename={() => setRenaming(true)} />
+    <Footer licence={<LicenceNote state={licence.state} onDone={licence.load} />} sharing={sharing} player={player} onRename={() => setRenaming(true)} />
   </>
 }

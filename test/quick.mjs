@@ -32,5 +32,6 @@ assert.deepEqual(await (await fetch(url + '/api/checkin')).json(), { available: 
 assert.deepEqual(await (await fetch(url + '/api/admin?probe')).json(), { enabled: false })
 console.log('sheet, with a wrong key:', (await post('/api/admin', JSON.stringify({ key: 'wrong' }))).error)
 assert.equal(JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version, JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version)
+assert.equal((await fetch(url + '/api/admin/keys')).status, 400)
 console.log('ok: starts, saves a name and reads a scoreboard')
 child.disconnect()

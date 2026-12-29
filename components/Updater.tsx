@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 
 type Result = { error?: string; cancelled?: boolean }
 type Found = { version: string; manual: boolean }
@@ -60,12 +60,13 @@ function CheckButton({ version }: { version: string }) {
   return <><button onClick={check} disabled={busy}>{busy ? 'Checking…' : 'Check for updates'}</button><span role="status">{said}</span></>
 }
 
-export default function Footer({ player, onRename, sharing }: { player: string; onRename: () => void; sharing: { available: boolean; share: boolean | null; choose: (v: boolean) => void } }) {
+export default function Footer({ player, onRename, sharing, licence }: { licence: ReactNode; player: string; onRename: () => void; sharing: { available: boolean; share: boolean | null; choose: (v: boolean) => void } }) {
   const [version, setVersion] = useState('')
   useEffect(() => { window.aruldApp?.version().then(setVersion) }, [])
   return <footer className="foot">
     <span>Tracking <b>{player}</b></span>
     <button onClick={onRename}>Change name</button>
+    {licence}
     {version && <span>Version {version}</span>}
     {version && <CheckButton version={version} />}
     {sharing.available && sharing.share !== null && <label className="inline tick"><input type="checkbox" checked={sharing.share} onChange={e => sharing.choose(e.target.checked)} />Let Aruld see I’m using the app (name, version and when)</label>}

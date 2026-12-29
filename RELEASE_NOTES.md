@@ -3,5 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Role: each profile shows whether that player is more of a slayer or an objective player, compared with their teammates.
-- Badges: 15 to earn, shown on every player's profile. The maps you've already added count.
+- Behind-the-scenes work for access keys. Nothing changes for you yet.

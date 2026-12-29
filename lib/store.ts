@@ -35,7 +35,7 @@ function change<T>(fn: (list: Match[]) => { list: Match[]; out: T }): Promise<T>
   return job
 }
 
-type Settings = { player?: string; share?: boolean; id?: string }
+type Settings = { player?: string; share?: boolean; id?: string; licence?: string; trial?: number }
 const settingsFile = path.join(dir, 'settings.json'), adminFile = path.join(dir, 'admin.json')
 export async function settings(): Promise<Settings> {
   try { return JSON.parse(await readFile(settingsFile, 'utf8')) ?? {} } catch { return {} }
@@ -68,6 +68,17 @@ export async function setAdminKey(key: string) {
   await writeFile(adminFile, JSON.stringify({ key }), { mode: 0o600 })
 }
 
+/** Files only Aruld's PC has. A damaged one is an error, never silently replaced. */
+export async function readPrivate<T>(name: string): Promise<T | null> {
+  let raw: string
+  try { raw = await readFile(path.join(dir, name), 'utf8') } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null; throw e }
+  try { return JSON.parse(raw) } catch { throw new Error(`${name} is damaged. Put your backup copy back in ${dir}.`) }
+}
+export async function writePrivate(name: string, value: unknown) {
+  await mkdir(dir, { recursive: true })
+  await writeFile(path.join(dir, name + '.tmp'), JSON.stringify(value, null, 1), { mode: 0o600 })
+  await rename(path.join(dir, name + '.tmp'), path.join(dir, name))
+}
 export type Extras = { goals: Goal[]; notes: Record<string, string> }
 const extrasFile = path.join(dir, 'extras.json')
 export async function extras(): Promise<Extras> {

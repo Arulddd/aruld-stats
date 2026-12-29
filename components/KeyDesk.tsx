@@ -1,0 +1,45 @@
+'use client'
+import { FormEvent, useEffect, useState } from 'react'
+import type { Made } from '@/lib/licence'
+
+type Desk = { code: string | null; live: boolean; other: boolean; keys: Made[]; made?: Made }
+/** Copies without the clipboard permission, which the app window doesn't give. */
+function copyText(text: string) {
+  const t = document.createElement('textarea')
+  t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'
+  document.body.append(t); t.select()
+  const ok = document.execCommand('copy'); t.remove()
+  return ok
+}
+function Copy({ text, label }: { text: string; label: string }) {
+  const [said, setSaid] = useState('')
+  return <button type="button" onClick={() => { setSaid(copyText(text) ? 'Copied' : 'Couldn’t copy'); setTimeout(() => setSaid(''), 2000) }}>{said || label}</button>
+}
+
+export default function KeyDesk() {
+  const [desk, setDesk] = useState<Desk | null>(null), [error, setError] = useState(''), [find, setFind] = useState('')
+  async function talk(body?: object) {
+    const res = await fetch('/api/admin/keys', body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null), got = await res?.json().catch(() => null)
+    if (res?.ok && got?.keys) { setDesk(got); setError(''); return true }
+    setError(got?.error ?? 'The app didn’t answer. Close it and open it again.'); return false
+  }
+  useEffect(() => { talk() }, [])
+  async function make(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget, f = new FormData(form)
+    if (await talk({ name: f.get('name'), email: f.get('email') })) form.reset()
+  }
+  const shown = desk?.keys.filter(k => (k.name + ' ' + k.email).toLowerCase().includes(find.trim().toLowerCase())) ?? []
+  return <section><h2>Access keys</h2>
+    {error && <p className="alert" role="alert">{error}</p>}
+    {desk?.other && <p className="alert" role="alert">{desk.code ? 'The keys made on this PC won’t work, because the app is set to a different setup code.' : 'This PC doesn’t have the signing file. Put your backup of signing.json in the AruldStats folder.'}</p>}
+    {!desk ? null : !desk.code ? !desk.other && <><p>Do this once. It makes the secret file that signs your keys, and keeps it on this PC.</p><button className="primary" onClick={() => talk({ setup: true })}>Set up access keys</button></> : <>
+      {!desk.live && !desk.other && <div className="notes setup"><p><b>Keys aren’t switched on yet.</b> Send this setup code to whoever builds the app. It’s safe to share. You can make keys now, ready for when it’s on.</p><p className="row start"><code>{desk.code}</code><Copy text={desk.code} label="Copy setup code" /></p></div>}
+      <form className="goalform" onSubmit={make}><label>Who is it for?<input name="name" maxLength={40} autoComplete="off" required /></label><label>Their email (optional)<input name="email" type="email" maxLength={120} autoComplete="off" /></label><button className="primary">Make a key</button></form>
+      {desk.made && <div className="newkey" role="status"><p><b>Key for {desk.made.name}</b></p><code>{desk.made.key}</code><Copy text={desk.made.key} label="Copy key" /></div>}
+      {desk.keys.length > 0 && <><div className="row"><span className="muted">{desk.keys.length} made</span><label className="inline">Find<input value={find} onChange={e => setFind(e.target.value)} /></label></div>
+        <div className="scroll"><table className="plain"><thead><tr>{['For', 'Email', 'Made', 'Key ID', ''].map((h, i) => <th scope="col" key={i}>{h || <span className="sr">Copy</span>}</th>)}</tr></thead>
+          <tbody>{shown.map(k => <tr key={k.id}><th scope="row">{k.name}</th><td>{k.email || '–'}</td><td>{new Date(k.made + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>{k.id}</td><td><Copy text={k.key} label="Copy key" /></td></tr>)}</tbody></table></div></>}
+      <p className="muted">Back up signing.json and keys.json from the AruldStats folder in your user folder. Without signing.json you can’t make more keys. Never send it to anyone.</p></>}
+  </section>
+}
