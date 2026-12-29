@@ -5,11 +5,11 @@ import { ME } from '@/lib/profile'
 import PlayerLink from './PlayerLink'
 import { FEW, lineups, margin, winPct } from '@/lib/insights'
 import { signed } from './Prep'
-import { fmt, lobby, mean, record } from '@/lib/stats'
+import { fmt, lobby, mean, record, startMode } from '@/lib/stats'
 import Filters, { TypeFilter } from './Filters'
 
 export default function Lobby({ matches }: { matches: Match[] }) {
-  const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode)
+  const [mode, setMode] = useState<Mode>(() => startMode(matches))
   const [type, setType] = useState<TypeFilter>('all')
   const [who, setWho] = useState<'with' | 'against' | 'lineups'>('with')
   const extra = MODES[mode].columns

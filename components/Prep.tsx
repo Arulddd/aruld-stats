@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Match, Mode, MODES, MODE_KEYS } from '@/lib/types'
-import { fmt, mean, record } from '@/lib/stats'
+import { fmt, mean, record, startMode } from '@/lib/stats'
 import { FEW, mapRanking, margin, noteKey, opponents, rivals, teamKey, winPct } from '@/lib/insights'
 import Filters, { TypeFilter } from './Filters'
 import PlayerLink from './PlayerLink'
@@ -14,7 +14,7 @@ export const signed = (v: number, dp = 0) => { const t = fmt(Math.abs(v), dp); r
 export default function Prep({ matches, extras }: { matches: Match[]; extras: ExtrasApi }) {
   const teams = opponents(matches)
   const [team, setTeam] = useState(teams[0]?.key ?? '')
-  const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode), [type, setType] = useState<TypeFilter>('all')
+  const [mode, setMode] = useState<Mode>(() => startMode(matches)), [type, setType] = useState<TypeFilter>('all')
   const them = teams.find(t => t.key === team), met = them?.matches ?? [], players = rivals(met)
   const here = matches.filter(m => m.mode === mode && (type === 'all' || m.match_type === type)), maps = mapRanking(here), last = met[met.length - 1], rate = winPct(met)
   return <>

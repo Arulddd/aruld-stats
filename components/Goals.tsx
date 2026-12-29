@@ -1,14 +1,14 @@
 'use client'
 import { FormEvent, useState } from 'react'
 import { Match, Mode, MODES, MODE_KEYS } from '@/lib/types'
-import { fmt, meIn, mean, ratio, record } from '@/lib/stats'
+import { fmt, meIn, mean, ratio, record, startMode } from '@/lib/stats'
 import { ENOUGH_MAPS, Factor, Goal, factors, goalMaps, goalMetrics, goalText, runNow } from '@/lib/insights'
 import { shortDate } from './Form'
 import type { ExtrasApi } from './useExtras'
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 export default function Goals({ matches, extras }: { matches: Match[]; extras: ExtrasApi }) {
-  const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode), [metric, setMetric] = useState('kd'), [error, setError] = useState('')
+  const [mode, setMode] = useState<Mode>(() => startMode(matches)), [metric, setMetric] = useState('kd'), [error, setError] = useState('')
   const metrics = goalMetrics(mode), chosen = metrics.find(m => m.id === metric) ?? metrics[0]
   const recent = matches.filter(m => m.mode === mode).flatMap(m => meIn(m) ?? []).slice(-5), now = chosen.id === 'kd' ? ratio(recent, 'kills') : mean(recent.map(chosen.of))
   const put = (g: Omit<Goal, 'id'>) => extras.saveGoals([...extras.goals.filter(x => x.mode !== g.mode || x.metric !== g.metric), { ...g, id: '' }])

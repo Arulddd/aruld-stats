@@ -3,4 +3,5 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Stat Fiend now fills big screens. On Form, your latest map, averages and goals sit side by side. Smaller windows look the same as before.
+- The app now opens on Hardpoint.
+- Long player names no longer push Deaths off the edge of the scoreboard.

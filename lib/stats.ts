@@ -1,5 +1,7 @@
-import { Match, Player, StatKey, bareName, nameKey } from './types'
+import { Mode, Match, Player, StatKey, bareName, nameKey } from './types'
 
+/** Screens open on Hardpoint, unless there are no Hardpoint maps yet. */
+export const startMode = (ms: Match[]): Mode => (ms.some(m => m.mode === 'hardpoint') ? 'hardpoint' : ms[ms.length - 1]?.mode ?? 'hardpoint')
 export const meIn = (m: Match) => m.players.find(p => p.is_me)
 export const byDate = (a: Match, b: Match) =>
   a.played_on.localeCompare(b.played_on) || (a.created_at ?? '').localeCompare(b.created_at ?? '')

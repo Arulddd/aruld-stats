@@ -1,7 +1,7 @@
 'use client'
 import { CSSProperties, useState } from 'react'
 import { Match, Mode, MODES, MODE_KEYS, StatKey, bareName } from '@/lib/types'
-import { byMap, fmt, mean, ratio } from '@/lib/stats'
+import { byMap, fmt, mean, ratio, startMode } from '@/lib/stats'
 import { ME, Outing, againstLobby, company, myTeamIn, outings, recordOf, streakNow, topOfTeam, winRate } from '@/lib/profile'
 import Filters, { TypeFilter } from './Filters'
 import PlayerLink from './PlayerLink'
@@ -14,7 +14,7 @@ const percent = (v: number | null) => (v == null ? '–' : fmt(v, 0) + '%')
 
 export default function Profile({ matches, id, myName, onBack }: { matches: Match[]; id: string; myName: string; onBack?: () => void }) {
   const mine = id === ME, everything = outings(matches, id)
-  const [mode, setMode] = useState<Mode>(everything[everything.length - 1]?.match.mode ?? 'hardpoint')
+  const [mode, setMode] = useState<Mode>(() => startMode(everything.map(e => e.match)))
   const [type, setType] = useState<TypeFilter>('all')
   // The filters belong to the section under them. Everything else covers every map.
   const os = everything, here = os.filter(o => o.match.mode === mode && (type === 'all' || o.match.match_type === type))

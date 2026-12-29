@@ -2,13 +2,13 @@
 import { useState } from 'react'
 import { Match, Mode, MODES } from '@/lib/types'
 import { bests, longestStreak } from '@/lib/bests'
-import { fmt, meIn } from '@/lib/stats'
+import { fmt, meIn, startMode } from '@/lib/stats'
 import Filters, { TypeFilter } from './Filters'
 import { shortDate } from './Form'
 import ShareButton from './Share'
 
 export default function Bests({ matches }: { matches: Match[] }) {
-  const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode)
+  const [mode, setMode] = useState<Mode>(() => startMode(matches))
   const [type, setType] = useState<TypeFilter>('all')
   const ms = matches.filter(m => m.mode === mode && (type === 'all' || m.match_type === type) && meIn(m))
   const streak = longestStreak(ms), first = streak[0], last = streak[streak.length - 1]

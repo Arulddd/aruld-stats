@@ -169,3 +169,7 @@ h3 { font:700 25px/1.1 var(--head); margin:0 } .pickteam { font-size:18px; margi
   .weekmodes { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:0 36px }
 }
 @media (min-width:1700px) { .teams.wide { grid-template-columns:1fr 1fr } }
+/* Long names shorten, so every stat stays in view. */
+.teams:not(.wide) thead th:first-child { min-width:110px } .teams:not(.wide) :is(th,td) { padding-inline:8px }
+.teams:not(.wide) tbody th { max-width:0; width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .teams:not(.wide) tbody th button { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom }
+@media (min-width:1500px) and (max-width:1640px) { .dash .teams:not(.wide) :is(th,td) { padding-inline:5px } }

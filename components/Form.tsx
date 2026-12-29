@@ -1,7 +1,7 @@
 'use client'
 import { CSSProperties, useState } from 'react'
 import { Match, Mode, MODES, Player, StatKey } from '@/lib/types'
-import { byMap, fmt, killShare, killsPerRound, mean, meIn, ratio, record } from '@/lib/stats'
+import { byMap, fmt, killShare, killsPerRound, mean, meIn, ratio, record, startMode } from '@/lib/stats'
 import { Goal, goalMaps, goalMetrics, goalText } from '@/lib/insights'
 import Filters, { TypeFilter } from './Filters'
 import Scoreboard from './Scoreboard'
@@ -18,7 +18,7 @@ const over = (k: StatKey, id: string, label: string): Metric => ({ id, label, dp
 const avgDp = (m: Metric) => (['kills', 'deaths', 'score', 'obj_time'].includes(m.id) ? 0 : Math.max(m.dp, 1))
 
 export default function Form({ matches, goals, onGoals }: { matches: Match[]; goals: Goal[]; onGoals: () => void }) {
-  const [mode, setMode] = useState<Mode>(matches[matches.length - 1].mode)
+  const [mode, setMode] = useState<Mode>(() => startMode(matches))
   const [type, setType] = useState<TypeFilter>('all')
   const [metricId, setMetric] = useState('kills')
   const ms = matches.filter(m => m.mode === mode && (type === 'all' || m.match_type === type) && meIn(m))
