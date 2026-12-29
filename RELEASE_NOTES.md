@@ -3,5 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- The app now opens on Hardpoint.
-- Long player names no longer push Deaths off the edge of the scoreboard.
+- There's a Check for updates button at the bottom of the app, next to the version number. It tells you if you're up to date or if the check didn't work.

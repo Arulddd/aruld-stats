@@ -26,6 +26,7 @@ await post('/api/extras', JSON.stringify({ goals: [{ mode: 'hardpoint', metric: 
 const kept = await post('/api/extras', JSON.stringify({ key: 'snd|lotus', note: 'Watch the flank' }))
 assert.deepEqual([kept.goals.length, kept.goals[0].target, kept.notes], [1, 1.1, { 'snd|lotus': 'Watch the flank' }])
 assert.match((await post('/api/extras', JSON.stringify({ goals: [{ mode: 'hardpoint', metric: 'kd', target: 0 }] }))).error, /above zero/)
+console.log('latest on GitHub:', (await (await fetch(url + '/api/latest')).json()).version)
 // Nothing is shared until they've been asked, and nobody gets the Admin tab without the key
 assert.deepEqual(await (await fetch(url + '/api/checkin')).json(), { available: true, share: null })
 assert.deepEqual(await (await fetch(url + '/api/admin?probe')).json(), { enabled: false })
