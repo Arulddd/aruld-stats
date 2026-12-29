@@ -3,4 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Behind-the-scenes work for access keys. Nothing changes for you yet.
+- If Aruld has sent you an access key, you can enter it at the bottom of the app.

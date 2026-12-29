@@ -6,7 +6,7 @@ export function useLicence() {
   const [state, setState] = useState<Licence | null>(null)
   const load = useCallback(() => fetch('/api/licence').then(r => r.json()).then(d => { if (typeof d.on === 'boolean') setState(d) }).catch(() => {}), [])
   useEffect(() => { load() }, [load])
-  const trial = !!state?.on && !state.licensed
+  const trial = !!state?.on && state.limited && !state.licensed
   return { state, load, trial, locked: trial && state!.used >= state!.limit }
 }
 
@@ -41,8 +41,9 @@ export function LicenceNote({ state, onDone }: { state: Licence | null; onDone: 
   const box = useRef<HTMLDialogElement>(null)
   if (!state?.on) return null
   if (state.licensed) return <span>Key: <b>{state.name}</b></span>
-  return <><span>Free trial: <b>{Math.min(state.used, state.limit)} of {state.limit}</b> maps used</span><button onClick={() => box.current?.showModal()}>Enter access key</button>
+  return <>{state.limited && <span>Free trial: <b>{Math.min(state.used, state.limit)} of {state.limit}</b> maps used</span>}<button onClick={() => box.current?.showModal()}>Enter access key</button>
     <dialog ref={box} className="share unlock" aria-label="Access key"><h2>Unlock Stat Fiend</h2>
+      {state.problem && <p className="alert" role="alert">{state.problem}</p>}
       {state.buy && <p><a className="buy" href={state.buy} target="_blank" rel="noreferrer">Buy Stat Fiend</a></p>}
       <KeyForm onDone={() => { box.current?.close(); onDone() }} /><button className="quiet" onClick={() => box.current?.close()}>Cancel</button></dialog></>
 }

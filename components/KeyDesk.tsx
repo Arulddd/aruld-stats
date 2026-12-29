@@ -2,7 +2,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import type { Made } from '@/lib/licence'
 
-type Desk = { code: string | null; live: boolean; other: boolean; keys: Made[]; made?: Made }
+type Desk = { code: string | null; live: boolean; limited: boolean; other: boolean; keys: Made[]; made?: Made }
 /** Copies without the clipboard permission, which the app window doesn't give. */
 function copyText(text: string) {
   const t = document.createElement('textarea')
@@ -35,6 +35,7 @@ export default function KeyDesk() {
     {desk?.other && <p className="alert" role="alert">{desk.code ? 'The keys made on this PC won’t work, because the app is set to a different setup code.' : 'This PC doesn’t have the signing file. Put your backup of signing.json in the AruldStats folder.'}</p>}
     {!desk ? null : !desk.code ? !desk.other && <><p>Do this once. It makes the secret file that signs your keys, and keeps it on this PC.</p><button className="primary" onClick={() => talk({ setup: true })}>Set up access keys</button></> : <>
       {!desk.live && !desk.other && <div className="notes setup"><p><b>Keys aren’t switched on yet.</b> Send this setup code to whoever builds the app. It’s safe to share. You can make keys now, ready for when it’s on.</p><p className="row start"><code>{desk.code}</code><Copy text={desk.code} label="Copy setup code" /></p></div>}
+      {desk.live && !desk.limited && <div className="notes setup"><p><b>Keys work now, but the 5-map limit isn’t on yet.</b> Send your friends their keys first. They enter them with the Enter access key button at the bottom of the app.</p></div>}
       <form className="goalform" onSubmit={make}><label>Who is it for?<input name="name" maxLength={40} autoComplete="off" required /></label><label>Their email (optional)<input name="email" type="email" maxLength={120} autoComplete="off" /></label><button className="primary">Make a key</button></form>
       {desk.made && <div className="newkey" role="status"><p><b>Key for {desk.made.name}</b></p><code>{desk.made.key}</code><Copy text={desk.made.key} label="Copy key" /></div>}
       {desk.keys.length > 0 && <><div className="row"><span className="muted">{desk.keys.length} made</span><label className="inline">Find<input value={find} onChange={e => setFind(e.target.value)} /></label></div>

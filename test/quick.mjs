@@ -33,5 +33,8 @@ assert.deepEqual(await (await fetch(url + '/api/admin?probe')).json(), { enabled
 console.log('sheet, with a wrong key:', (await post('/api/admin', JSON.stringify({ key: 'wrong' }))).error)
 assert.equal(JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version, JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version)
 assert.equal((await fetch(url + '/api/admin/keys')).status, 400)
+const lic = await (await fetch(url + '/api/licence')).json()
+assert.deepEqual([lic.on, lic.limited, lic.licensed], [true, false, false])
+assert.match((await post('/api/licence', JSON.stringify({ key: 'FIEND-abc.def' }))).error, /isn’t valid/)
 console.log('ok: starts, saves a name and reads a scoreboard')
 child.disconnect()

@@ -4,8 +4,10 @@ import { createPrivateKey, createPublicKey, generateKeyPairSync, randomUUID, sig
 import { adminKey, all, readPrivate, settings, updateSettings, writePrivate } from './store'
 import revoked from './revoked.json'
 
-/** Aruld's public code. While this is empty there are no keys and no trial: the app is open to everyone. */
-export const PUBLIC_CODE: string = ''
+/** Aruld's public code. Safe to publish: it checks keys but can't make them. */
+export const PUBLIC_CODE: string = 'MCowBQYDK2VwAyEAMlr7otz34Jc4zjSXcogBo5OoF8hDD1I17Jwcloobe3w='
+/** While this is false, people can enter keys but nobody is limited to the free maps. */
+export const LIMIT_ON: boolean = false
 export const FREE_MAPS = 5
 /** Where the Buy button goes. Empty hides it. */
 export const BUY_URL: string = ''
@@ -24,9 +26,9 @@ export function checkKey(raw: string, code = PUBLIC_CODE): Info {
   return info
 }
 
-export type Licence = { on: boolean; licensed: boolean; name: string | null; used: number; limit: number; buy: string; problem?: string }
+export type Licence = { on: boolean; limited: boolean; licensed: boolean; name: string | null; used: number; limit: number; buy: string; problem?: string }
 export async function licence(): Promise<Licence> {
-  const base = { on: PUBLIC_CODE !== '', limit: FREE_MAPS, buy: BUY_URL }
+  const base = { on: PUBLIC_CODE !== '', limited: LIMIT_ON, limit: FREE_MAPS, buy: BUY_URL }
   if (!base.on) return { ...base, licensed: true, name: null, used: 0 }
   const s = await settings()
   // Counted as maps are added, so deleting one doesn't give it back.
@@ -44,11 +46,11 @@ export async function useKey(raw: unknown) {
 /** Called before a new map is saved. */
 export async function needsRoom() {
   const l = await licence()
-  if (!l.licensed && l.used >= l.limit) throw new TypeError(`You’ve used your ${l.limit} free maps. Enter an access key to add more.`)
+  if (l.limited && !l.licensed && l.used >= l.limit) throw new TypeError(`You’ve used your ${l.limit} free maps. Enter an access key to add more.`)
 }
 export async function countMap() {
   const l = await licence()
-  if (l.on && !l.licensed) await updateSettings({ trial: Math.max(l.used, ((await settings()).trial ?? 0) + 1) })
+  if (l.on && l.limited && !l.licensed) await updateSettings({ trial: Math.max(l.used, ((await settings()).trial ?? 0) + 1) })
 }
 
 // Making keys. Only on Aruld's PC.
@@ -65,7 +67,7 @@ const mine = async () => { if (!(await adminKey())) throw new TypeError('Unlock 
 export async function keyDesk() {
   await mine()
   const s = await signing()
-  return { code: s?.code ?? null, live: !!s && s.code === PUBLIC_CODE, other: PUBLIC_CODE !== '' && s?.code !== PUBLIC_CODE, keys: (await readPrivate<Made[]>('keys.json')) ?? [] }
+  return { code: s?.code ?? null, live: !!s && s.code === PUBLIC_CODE, limited: LIMIT_ON, other: PUBLIC_CODE !== '' && s?.code !== PUBLIC_CODE, keys: (await readPrivate<Made[]>('keys.json')) ?? [] }
 }
 export async function setUpKeys() {
   await mine()
