@@ -3,4 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- If Aruld has sent you an access key, you can enter it at the bottom of the app.
+- Stat Fiend now needs an access key to add more than 5 maps. Your saved matches and stats stay, and you can still look at all of them. Already have a key? Click Enter access key at the bottom of the app.

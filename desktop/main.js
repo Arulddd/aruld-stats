@@ -71,7 +71,11 @@ else {
       win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#cfe0ee', height: 36 }, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
       win.once('ready-to-show', () => { win.maximize(); win.show() })
       win.on('page-title-updated', e => e.preventDefault())
-      win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+      win.webContents.setWindowOpenHandler(({ url: to }) => {
+        // The Buy button opens Stat Fiend's own website in the browser. Nothing else can open a window.
+        if (to.startsWith('https://statfiend.aruld.workers.dev/')) shell.openExternal(to)
+        return { action: 'deny' }
+      })
       win.webContents.on('will-navigate', (e, to) => { if (new URL(to).origin !== url) e.preventDefault() })
       win.webContents.session.setPermissionRequestHandler((_w, _p, done) => done(false))
       await win.loadURL(url)

@@ -32,7 +32,7 @@ export function Locked({ state, onDone }: { state: Licence; onDone: () => void }
   return <section className="empty locked-add"><h1>You’ve used your {state.limit} free maps</h1>
     <p>Your matches and stats are still here to look at. To add more, you need an access key.</p>
     {state.problem && <p className="alert" role="alert">{state.problem}</p>}
-    {state.buy && <p><a className="buy" href={state.buy} target="_blank" rel="noreferrer">Buy Stat Fiend</a></p>}
+    {state.buy && <p><a className="buy" href={state.buy} target="_blank" rel="noreferrer">Buy a key, £25</a> <span className="muted">{state.buy.replace(/^https:\/\/|\/?#.*$/g, '')}</span></p>}
     <KeyForm onDone={onDone} /></section>
 }
 
@@ -44,6 +44,6 @@ export function LicenceNote({ state, onDone }: { state: Licence | null; onDone: 
   return <>{state.limited && <span>Free trial: <b>{Math.min(state.used, state.limit)} of {state.limit}</b> maps used</span>}<button onClick={() => box.current?.showModal()}>Enter access key</button>
     <dialog ref={box} className="share unlock" aria-label="Access key"><h2>Unlock Stat Fiend</h2>
       {state.problem && <p className="alert" role="alert">{state.problem}</p>}
-      {state.buy && <p><a className="buy" href={state.buy} target="_blank" rel="noreferrer">Buy Stat Fiend</a></p>}
+      {state.buy && <p><a className="buy" href={state.buy} target="_blank" rel="noreferrer">Buy a key, £25</a> <span className="muted">{state.buy.replace(/^https:\/\/|\/?#.*$/g, '')}</span></p>}
       <KeyForm onDone={() => { box.current?.close(); onDone() }} /><button className="quiet" onClick={() => box.current?.close()}>Cancel</button></dialog></>
 }

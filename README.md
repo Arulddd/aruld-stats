@@ -4,6 +4,8 @@ Track your competitive Call of Duty stats from scoreboard screenshots: Hardpoint
 
 **[Download for Windows](https://github.com/Arulddd/aruld-stats/releases/latest/download/Stat-Fiend-Setup.exe)**
 
+Your first 5 maps are free. After that you need an access key to add more: [get one here](https://statfiend.aruld.workers.dev/#buy).
+
 Windows may show a blue warning because the app isn't signed. Click **More info**, then **Run anyway**.
 
 ## How it works
