@@ -22,7 +22,7 @@ export function KeyForm({ onDone }: { onDone: () => void }) {
     onDone()
   }
   return <form className="stack keyform" onSubmit={submit}>
-    <label>Access key<textarea name="key" rows={3} placeholder="FIEND-" autoComplete="off" spellCheck={false} required /></label>
+    <label>Access key<input name="key" placeholder="XXXX-XXXX-XXXX" autoComplete="off" spellCheck={false} required /></label>
     {error && <p className="alert" role="alert">{error}</p>}
     <div className="row start"><button className="primary" disabled={busy}>{busy ? 'Checking…' : 'Unlock Stat Fiend'}</button></div>
   </form>

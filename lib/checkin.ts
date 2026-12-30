@@ -26,6 +26,20 @@ export async function readUsers(key: string) {
   return data.users as { id: string; name: string; version: string; firstSeen: string; lastSeen: string; checkins: number }[]
 }
 
+/** Talks to the key list in the same sheet. Adding and removing need the admin key; looking one up needs only the short key itself. */
+async function keyList(body: object): Promise<{ ok?: true; key?: string }> {
+  const res = await fetch(CHECKIN_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(25000), body: JSON.stringify(body) }).catch(() => null)
+  const data = await res?.json().catch(() => null)
+  if (!data) throw new TypeError('Couldn’t check the key online. Check your internet and try again.')
+  if (data.error === 'unknown key') throw new TypeError('That key isn’t valid. Check it was typed exactly.')
+  if (data.error === 'bad check-in') throw new TypeError('admin' in body ? 'Your Google Sheet needs the new script before it can hold short keys.' : 'Short keys can’t be checked right now. Contact Aruld.')
+  if (data.error) throw new TypeError(data.error === 'not allowed' ? 'The sheet didn’t accept your admin key.' : String(data.error))
+  return data
+}
+export const publishKey = (admin: string, add: { code: string; key: string; name: string; id: string; made: string }) => keyList({ admin, add })
+export const withdrawKey = (admin: string, remove: string) => keyList({ admin, remove })
+export const findKey = async (code: string) => String((await keyList({ code })).key ?? '')
+
 let cache: { at: number; value: { latest: string | null; downloads: number | null } } | null = null
 /** GitHub's own public count of installer downloads. Kept for ten minutes, because GitHub limits how often it can be asked. */
 export async function releases() {

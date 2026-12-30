@@ -36,6 +36,7 @@ assert.equal((await fetch(url + '/api/admin/keys')).status, 400)
 const lic = await (await fetch(url + '/api/licence')).json()
 assert.deepEqual([lic.on, lic.limited, lic.licensed], [true, true, false])
 assert.match((await post('/api/licence', JSON.stringify({ key: 'FIEND-abc.def' }))).error, /isn’t valid/)
+assert.match((await post('/api/licence', JSON.stringify({ key: 'ABCD-2345' }))).error, /XXXX-XXXX-XXXX/)
 // Five free maps, then a key is needed
 const map = { played_on: '2026-12-01', mode: 'hardpoint', map: 'Lotus', match_type: 'league', opponent: null, score_us: 250, score_them: 200, result: 'win', notes: null, players: reading.left_players.map((p, i) => ({ ...p, side: 'us', position: i + 1, name: 'P' + i, is_me: i === 0 })) }
 for (let i = 0; i < 5; i++) assert.ok((await post('/api/matches', JSON.stringify(map))).id)

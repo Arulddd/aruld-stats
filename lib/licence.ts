@@ -1,7 +1,8 @@
 // Access keys. Each one is signed with Aruld's private key, which is made on his PC and never leaves it.
 // This code can check a key is genuine, but can't make one.
-import { createPrivateKey, createPublicKey, generateKeyPairSync, randomUUID, sign, verify } from 'node:crypto'
+import { createPrivateKey, createPublicKey, generateKeyPairSync, randomInt, randomUUID, sign, verify } from 'node:crypto'
 import { adminKey, all, readPrivate, settings, updateSettings, writePrivate } from './store'
+import { findKey, publishKey, withdrawKey } from './checkin'
 import revoked from './revoked.json'
 
 /** Aruld's public code. Safe to publish: it checks keys but can't make them. */
@@ -15,7 +16,7 @@ export const BUY_URL: string = 'https://statfiend.aruld.workers.dev/#buy'
 type Info = { id: string; name: string; made: string }
 export function checkKey(raw: string, code = PUBLIC_CODE): Info {
   const m = /^FIEND-([\w-]+)\.([\w-]+)$/.exec(raw.replace(/\s+/g, ''))
-  if (!m) throw new TypeError('That doesn’t look like an access key. Paste the whole key, starting with FIEND-')
+  if (!m) throw new TypeError('That doesn’t look like an access key. Copy the whole key and paste it again.')
   let info: Info | null = null
   try {
     const body = Buffer.from(m[1], 'base64url')
@@ -39,7 +40,13 @@ export async function licence(): Promise<Licence> {
   catch (e) { return { ...base, licensed: false, name: null, used, problem: (e as Error).message } }
 }
 export async function useKey(raw: unknown) {
-  const key = String(raw ?? '').replace(/\s+/g, '')
+  let key = String(raw ?? '').replace(/\s+/g, '')
+  // A short key only points to the full one. The full one is what proves it's genuine, so it's still checked here.
+  if (!/^FIEND-/.test(key)) {
+    const code = key.toUpperCase().replace(/[^A-Z0-9]/g, '')
+    if (code.length !== 12) throw new TypeError('That doesn’t look like an access key. It should look like XXXX-XXXX-XXXX.')
+    key = await findKey(code)
+  }
   checkKey(key)
   await updateSettings({ licence: key })
 }
@@ -55,7 +62,8 @@ export async function countMap() {
 
 // Making keys. Only on Aruld's PC.
 type Signing = { secret: string; code: string }
-export type Made = Info & { key: string; email: string }
+export type Made = Info & { key: string; email: string; short?: string }
+const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ' // no 0, O, 1, I or L, which are easy to mix up
 const signing = async (): Promise<Signing | null> => {
   const s = await readPrivate<Signing>('signing.json')
   if (!s) return null
@@ -63,7 +71,7 @@ const signing = async (): Promise<Signing | null> => {
   try { return { secret: s.secret, code: createPublicKey(createPrivateKey({ key: Buffer.from(s.secret, 'base64'), format: 'der', type: 'pkcs8' })).export({ format: 'der', type: 'spki' }).toString('base64') } }
   catch { throw new Error('signing.json is damaged. Put your backup copy back before making more keys.') }
 }
-const mine = async () => { if (!(await adminKey())) throw new TypeError('Unlock Admin first.') }
+const mine = async () => { const k = await adminKey(); if (!k) throw new TypeError('Unlock Admin first.'); return k }
 export async function keyDesk() {
   await mine()
   const s = await signing()
@@ -79,16 +87,28 @@ export async function setUpKeys() {
 let queue: Promise<unknown> = Promise.resolve()
 export function makeKey(name: unknown, email: unknown): Promise<Made> {
   const job = queue.then(async () => {
-    await mine()
-    const s = await signing(), who = String(name ?? '').trim().slice(0, 40)
+    const admin = await mine(), s = await signing(), who = String(name ?? '').trim().slice(0, 40)
     if (!s) throw new TypeError('Set up access keys first.')
     if (!who) throw new TypeError('Enter who the key is for.')
     const info: Info = { id: randomUUID().slice(0, 8), name: who, made: new Date().toISOString().slice(0, 10) }, body = Buffer.from(JSON.stringify(info))
     const key = `FIEND-${body.toString('base64url')}.${sign(null, body, createPrivateKey({ key: Buffer.from(s.secret, 'base64'), format: 'der', type: 'pkcs8' })).toString('base64url')}`
     checkKey(key, s.code)
-    const made = { ...info, key, email: String(email ?? '').trim().slice(0, 120) }
+    const code = Array.from({ length: 12 }, () => LETTERS[randomInt(LETTERS.length)]).join('')
+    await publishKey(admin, { code, key, ...info })
+    const made = { ...info, key, short: code.replace(/(.{4})(?=.)/g, '$1-'), email: String(email ?? '').trim().slice(0, 120) }
     await writePrivate('keys.json', [made, ...((await readPrivate<Made[]>('keys.json')) ?? [])])
     return made
+  })
+  queue = job.catch(() => {})
+  return job
+}
+/** Takes a key off the list, and stops its short key being used again. Anyone already unlocked stays unlocked. */
+export function removeKey(id: unknown) {
+  const job = queue.then(async () => {
+    const admin = await mine(), list = (await readPrivate<Made[]>('keys.json')) ?? [], k = list.find(x => x.id === id)
+    if (!k) return
+    if (k.short) await withdrawKey(admin, k.id)
+    await writePrivate('keys.json', list.filter(x => x !== k))
   })
   queue = job.catch(() => {})
   return job
