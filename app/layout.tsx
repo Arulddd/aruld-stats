@@ -12,16 +12,36 @@ import '@fontsource/chakra-petch/latin-600.css'
 import '@fontsource/chakra-petch/latin-700.css'
 import '@fontsource/barlow/latin-400.css'
 import '@fontsource/barlow/latin-600.css'
+import '@fontsource/barlow-condensed/latin-600.css'
+import '@fontsource/barlow-condensed/latin-800.css'
+import '@fontsource/saira-stencil-one/latin-400.css'
+import '@fontsource/saira-semi-condensed/latin-400.css'
+import '@fontsource/saira-semi-condensed/latin-600.css'
+import '@fontsource/press-start-2p/latin-400.css'
+import '@fontsource/vt323/latin-400.css'
+import '@fontsource/source-serif-4/latin-400.css'
+import '@fontsource/source-serif-4/latin-400-italic.css'
+import '@fontsource/source-serif-4/latin-700.css'
+import '@fontsource/overpass/latin-300.css'
+import '@fontsource/overpass/latin-400.css'
+import '@fontsource/overpass/latin-600.css'
+import '@fontsource/overpass-mono/latin-400.css'
+import '@fontsource/overpass-mono/latin-700.css'
+import '@fontsource/atkinson-hyperlegible/latin-400.css'
+import '@fontsource/atkinson-hyperlegible/latin-700.css'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/bodoni-moda/opsz.css'
 import './globals.css'
 import './styles.css'
+import './more-styles.css'
 import { settings } from '@/lib/store'
-import { asStyle, lookAttrs } from '@/lib/styles'
+import { asStyle, asTeam, lookAttrs, teamVars } from '@/lib/styles'
 import Titlebar from '@/components/Titlebar'
 
 export const metadata: Metadata = { title: 'Stat Fiend', robots: { index: false, follow: false } }
 export const viewport: Viewport = { themeColor: '#000000', colorScheme: 'dark' }
 export const dynamic = 'force-dynamic' // the style is read each time the app opens, so it's right from the first moment
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const s = await settings(), style = asStyle(s.style), dark = s.dark !== false
-  return <html lang="en-GB" {...lookAttrs(style, dark)} suppressHydrationWarning><body><Titlebar style={style} dark={dark} />{children}</body></html>
+  const s = await settings(), style = asStyle(s.style), dark = s.dark !== false, team = asTeam(s.team)
+  return <html lang="en-GB" {...lookAttrs(style, dark)} style={teamVars(team, dark)} suppressHydrationWarning><body><Titlebar style={style} dark={dark} team={team} />{children}</body></html>
 }

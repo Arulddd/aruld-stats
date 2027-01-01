@@ -7,6 +7,7 @@ import Filters, { TypeFilter } from './Filters'
 import Scoreboard from './Scoreboard'
 import ShareButton from './Share'
 import Trend from './Trend'
+import { HighScores, Results, Story, TopPlayer } from './Extras'
 
 export const shortDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
@@ -47,7 +48,8 @@ export default function Form({ matches, goals, onGoals }: { matches: Match[]; go
     <h1 className="sr">Form</h1>
     <Filters mode={mode} setMode={setMode} type={type} setType={setType} />
     {!ms.length ? <p className="muted">No {MODES[mode].label} maps here yet.</p> : <div className="dash">
-      <section className="hero"><div className="row"><h2>Latest map, {shortDate(ms[ms.length - 1].played_on)}</h2><ShareButton match={ms[ms.length - 1]} matches={matches} /></div><Scoreboard match={ms[ms.length - 1]} /></section>
+      <section className="hero"><div className="row"><h2>Latest map, {shortDate(ms[ms.length - 1].played_on)}</h2><ShareButton match={ms[ms.length - 1]} matches={matches} /></div>
+        <Story match={ms[ms.length - 1]} all={matches} /><Scoreboard match={ms[ms.length - 1]} /><TopPlayer match={ms[ms.length - 1]} /><HighScores match={ms[ms.length - 1]} /></section>
       <div className="side"><section>
         <div className="row"><h2>{ms.length < 5 ? 'Your averages so far' : 'Your last five'}</h2>
           <div className="streak"><span>Record {record(last5)}</span>
@@ -73,6 +75,7 @@ export default function Form({ matches, goals, onGoals }: { matches: Match[]; go
             <td className="bar" style={{ '--w': (100 * (mean(ps.map(p => p.kills)) ?? 0)) / topKills + '%' } as CSSProperties}>{fmt(mean(ps.map(p => p.kills)), 0)}</td><td>{fmt(ratio(ps, 'kills'), 2)}</td><td>{fmt(ratio(ps, 'eliminations'), 2)}</td></tr> })}</tbody>
         </table></div>}
       </section>
+      <Results matches={last5} />
     </div>}
   </>
 }

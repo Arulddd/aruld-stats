@@ -39,9 +39,9 @@ assert.match((await post('/api/licence', JSON.stringify({ key: 'FIEND-abc.def' }
 assert.match((await post('/api/licence', JSON.stringify({ key: 'ABCD-2345' }))).error, /XXXX-XXXX-XXXX/)
 // The style is remembered, and anything unknown falls back to the original look
 assert.match(await (await fetch(url)).text(), /data-style="original"/)
-assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'gothic', dark: false })), { style: 'gothic', dark: false })
-assert.match(await (await fetch(url)).text(), /data-style="gothic" data-mode="light"/)
-assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'nope' })), { style: 'original', dark: true })
+assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'team', dark: false, team: ['#C8102E', '#f2f2f2'] })), { style: 'team', dark: false, team: ['#c8102e', '#f2f2f2'] })
+assert.match(await (await fetch(url)).text(), /data-style="team" data-mode="light".*--a:#c8102e/)
+assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'nope', team: ['red', 'url(x)'] })), { style: 'original', dark: true, team: ['#0c7a4b', '#ffc72c'] })
 // Five free maps, then a key is needed
 const map = { played_on: '2026-12-01', mode: 'hardpoint', map: 'Lotus', match_type: 'league', opponent: null, score_us: 250, score_them: 200, result: 'win', notes: null, players: reading.left_players.map((p, i) => ({ ...p, side: 'us', position: i + 1, name: 'P' + i, is_me: i === 0 })) }
 for (let i = 0; i < 5; i++) assert.ok((await post('/api/matches', JSON.stringify(map))).id)
