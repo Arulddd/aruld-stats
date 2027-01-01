@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useState } from 'react'
 
 type Result = { error?: string; cancelled?: boolean }
 type Found = { version: string; manual: boolean }
-type Bridge = { version: () => Promise<string>; check: () => Promise<Found | null>; update: () => Promise<Result> }
+type Bridge = { folder?: (from?: string) => Promise<string | null>; version: () => Promise<string>; check: () => Promise<Found | null>; update: () => Promise<Result> }
 declare global { interface Window { aruldApp?: Bridge } }
 
 const failed = (): Result => ({ error: 'The update didn’t install. Nothing has changed.' })

@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron')
 const { fork } = require('node:child_process')
 const path = require('node:path')
+const { existsSync } = require('node:fs')
 const updates = require('./updates')
 
 const modules = path.join(__dirname, '..', 'node_modules')
@@ -55,6 +56,13 @@ else {
       const url = await startNewest()
       const ours = e => e.senderFrame && new URL(e.senderFrame.url).origin === url
       ipcMain.handle('version', e => (ours(e) ? running.version : ''))
+      // Picking the screenshots folder. Windows shows its own folder window, and the page only gets the folder they choose.
+      ipcMain.handle('folder', async (e, from) => {
+        if (!ours(e)) return null
+        const shots = path.join(app.getPath('pictures'), 'Screenshots')
+        const r = await dialog.showOpenDialog(win, { title: 'Choose your screenshots folder', buttonLabel: 'Use this folder', properties: ['openDirectory'], defaultPath: [from, shots].find(p => typeof p === 'string' && existsSync(p)) ?? app.getPath('pictures') })
+        return r.canceled ? null : r.filePaths[0] ?? null
+      })
       let found = null
       ipcMain.handle('check', async e => {
         if (!ours(e)) return null

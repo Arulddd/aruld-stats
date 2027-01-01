@@ -1,6 +1,6 @@
 // Starts the built update and reads a scoreboard with it, without the desktop window. Takes a few seconds.
 import { fork } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
@@ -48,6 +48,15 @@ assert.deepEqual([team.available, team.licensed, team.code, team.players], [true
 assert.match((await post('/api/team', JSON.stringify({ action: 'create' }))).error, /needs an access key/)
 // Nobody has a public profile unless they choose one
 assert.deepEqual(await (await fetch(url + '/api/profile')).json(), { available: true, choice: null, removing: false })
+// The screenshots folder: nothing is looked at until one is picked, then only new pictures in it
+assert.deepEqual(await (await fetch(url + '/api/shots')).json(), { folder: null, missing: false, fresh: [], odd: [] })
+assert.match((await post('/api/shots', JSON.stringify({ folder: 'nope' }))).error, /couldn’t be opened/)
+const shots = mkdtempSync(path.join(tmpdir(), 'shots-')), hour = Date.now() / 1000 - 3600
+copyFileSync(path.join(root, 'test', 'scoreboard.png'), path.join(shots, 'one.png')); utimesSync(path.join(shots, 'one.png'), hour, hour)
+const seen = await post('/api/shots', JSON.stringify({ folder: shots }))
+assert.deepEqual([seen.folder, seen.fresh.map(f => f.name)], [shots, ['one.png']])
+assert.equal((await (await fetch(url + '/api/shots?id=' + seen.fresh[0].id)).arrayBuffer()).byteLength, readFileSync(path.join(shots, 'one.png')).length)
+assert.deepEqual((await post('/api/shots', JSON.stringify({ done: [seen.fresh[0].id] }))).fresh, [])
 // Five free maps, then a key is needed
 const map = { played_on: '2026-12-01', mode: 'hardpoint', map: 'Lotus', match_type: 'league', opponent: null, score_us: 250, score_them: 200, result: 'win', notes: null, players: reading.left_players.map((p, i) => ({ ...p, side: 'us', position: i + 1, name: 'P' + i, is_me: i === 0 })) }
 for (let i = 0; i < 5; i++) assert.ok((await post('/api/matches', JSON.stringify(map))).id)

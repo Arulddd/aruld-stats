@@ -3,7 +3,7 @@ import { _electron } from 'playwright'
 import { zipSync } from 'fflate'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, statSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
@@ -27,6 +27,16 @@ await page.waitForSelector('text=What’s your Call of Duty name?', { timeout: 6
 assert.equal(await page.evaluate(() => navigator.windowControlsOverlay.visible), true)
 await page.fill('.welcome input', 'Tester'); await page.click('text=Start tracking')
 await page.waitForSelector('text=No matches yet')
+await page.click('text=Keep it private'); await page.waitForSelector('.ask-public', { state: 'detached' })
+// Pick a screenshots folder. The folder window is Windows' own, so the test answers for it.
+const shots = mkdtempSync(path.join(tmpdir(), 'shots-')), hour = Date.now() / 1000 - 3600
+copyFileSync(path.join(import.meta.dirname, 'scoreboard.png'), path.join(shots, 'one.png')); utimesSync(path.join(shots, 'one.png'), hour, hour)
+await app.evaluate(({ dialog }, to) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [to] }) }, shots)
+await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].focus())
+await page.click('header button:text("Add matches")'); await page.click('text=Choose folder')
+await page.waitForSelector('.shotsfolder .path')
+if (await page.evaluate(() => document.hasFocus())) { await page.waitForSelector('text=1 new scoreboard', { timeout: 90000 }); console.log('ok: finds a new screenshot in the folder') }
+else console.log('ok: folder picked (this window isn’t in front, so it rightly doesn’t look)')
 await read(page)
 await page.click('text=Save match'); await page.waitForSelector('h1:text-is("Matches")')
 console.log('ok: asks for a name, reads a scoreboard, saves it')

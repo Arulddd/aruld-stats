@@ -3,6 +3,6 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Public profiles. The app asks once whether you want one. If you choose public, anyone using Stat Fiend can search for you and see your stats. Nothing is shared unless you choose it.
-- Find a player now finds public profiles too.
-- You can change your mind at the bottom of the app. Going private deletes your profile.
+- Find my screenshots for me. Choose your screenshots folder once on Add matches. When you open the app after playing, your new scoreboards are ready to add.
+- A short guide on Add matches shows how it all works.
+- Close the app and open it again after this update, so you can choose your folder.
