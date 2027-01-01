@@ -2,6 +2,8 @@
 
 Track your competitive Call of Duty stats from scoreboard screenshots: Hardpoint, Search and Destroy and Hijack.
 
+The only official site is [statfiend.net](https://statfiend.net). The app only comes from there or from this page.
+
 **[Download for Windows](https://github.com/Arulddd/aruld-stats/releases/latest/download/Stat-Fiend-Setup.exe)**
 
 Your first 5 maps are free. After that you need an access key to add more: [get one here](https://statfiend.net/#buy).

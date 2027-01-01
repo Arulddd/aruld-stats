@@ -197,3 +197,4 @@ code { font:15px/1.5 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; co
 .plain td small { color:inherit; opacity:.8 } .teamtiles .tile { flex:1 1 130px } .teamtiles dd:not(.delta) { white-space:nowrap } .teamtiles .tile.lead { flex:1.5 1 170px } section.teamsync:not(:first-of-type) { margin-top:44px }
 .credit { display:inline-flex; align-items:center; gap:10px } .credit img { height:34px; width:auto } html[data-mode=light] .credit img { box-sizing:content-box; padding:4px 10px; background:#05080d }
 .top .brand { margin-block:12px }
+.foot a { color:var(--ink); text-underline-offset:3px }

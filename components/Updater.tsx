@@ -70,6 +70,7 @@ export default function Footer({ player, onRename, sharing, licence }: { licence
     {version && <span>Version {version}</span>}
     {version && <CheckButton version={version} />}
     <span className="credit">Developed by <img src="/logo.webp" alt="Aruld" width={736} height={404} /></span>
+    <span>The only official site is <a href="https://statfiend.net/" target="_blank" rel="noreferrer">statfiend.net</a></span>
     {sharing.available && sharing.share !== null && <label className="inline tick"><input type="checkbox" checked={sharing.share} onChange={e => sharing.choose(e.target.checked)} />Let Aruld see I’m using the app (name, version and when)</label>}
   </footer>
 }
