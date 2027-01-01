@@ -14,6 +14,7 @@ import { useExtras } from '@/components/useExtras'
 import Matches from '@/components/Matches'
 import Team from '@/components/Team'
 import { useTeam } from '@/components/useTeam'
+import Finder from '@/components/Finder'
 import Lobby from '@/components/Lobby'
 import Admin, { AdminUnlock } from '@/components/Admin'
 import { SharingQuestion, useSharing } from '@/components/Sharing'
@@ -85,6 +86,7 @@ export default function Page() {
   }
 
   return <>
+    {!!matches?.length && <Finder matches={matches} myName={player} onOpen={openPlayer} />}
     <header className="top">
       <Brand />
       <nav aria-label="Main">

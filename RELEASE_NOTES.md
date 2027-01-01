@@ -3,4 +3,4 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Small layout fixes.
+- Find a player: type a name in the box at the top left to open their profile. It covers everyone who has been in your matches.
