@@ -3,4 +3,5 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Access keys are now short, like XXXX-XXXX-XXXX. You need the internet once, when you enter it. Longer keys still work.
+- Pick your style: Original, Clean, Gothic or Cyberpunk. The Style dropdown is at the bottom of the app.
+- Your choice is remembered on your PC.

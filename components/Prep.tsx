@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { CSSProperties, useState } from 'react'
 import { Match, Mode, MODES, MODE_KEYS } from '@/lib/types'
 import { fmt, mean, record, startMode } from '@/lib/stats'
 import { FEW, mapRanking, margin, noteKey, opponents, rivals, teamKey, winPct } from '@/lib/insights'
@@ -40,7 +40,7 @@ export default function Prep({ matches, extras }: { matches: Match[]; extras: Ex
       <Filters mode={mode} setMode={setMode} type={type} setType={setType} />
       {!maps.length ? <p className="muted">No {MODES[mode].label} maps with a map name here yet.</p> : <>
         <div className="maps">{maps.map(r => { const v = them ? r.matches.filter(m => teamKey(m.opponent) === them.key) : [], key = noteKey(mode, r.map)
-          return <article key={key} className={r.verdict}>
+          return <article key={key} className={r.verdict} style={{ '--w': (winPct(r.matches) ?? 0) + '%' } as CSSProperties}>
             <div className="maphead"><h3>{r.map}</h3><em>{VERDICT[r.verdict]}</em></div>
             <p><b>{record(r.matches)}</b> overall, {signed(r.margin, mode === 'hardpoint' ? 0 : 1)} average margin{them && <><br />{v.length ? <><b>{record(v)}</b> against {them.name}{v.length > 0 && `, ${signed(mean(v.map(margin))!, mode === 'hardpoint' ? 0 : 1)} average margin`}</> : `Not played against ${them.name}`}</>}</p>
             <Note key={key} label={`Notes for ${r.map}`} saved={extras.notes[key] ?? ''} save={n => extras.saveNote(key, n)} />

@@ -20,6 +20,10 @@ export default function Trend({ points, dp, avgDp, name }: { points: Point[]; dp
   const max = step * 4
   const x = (i: number) => L + (i * (W - L - R)) / (points.length - 1), y = (v: number) => H - B - (v / max) * (H - T - B)
   const path = (vs: number[]) => vs.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('')
+  // Gothic draws each map as a spire, and Cyberpunk draws the average in steps. The styles show and hide them.
+  const gap = (W - L - R) / (points.length - 1), half = Math.min(9, gap * 0.36)
+  const spire = (i: number, v: number) => { const a = x(i), t = y(v), b = y(0), s = Math.min(t + half * 2.4, b); return `M${a - half} ${b}V${s}Q${a - half * 0.8} ${t + half} ${a} ${t}Q${a + half * 0.8} ${t + half} ${a + half} ${s}V${b}Z` }
+  const steps = rolling.map((v, i) => (i ? 'H' + (x(i) - gap / 2).toFixed(1) + 'V' : `M${x(0)} `) + y(v).toFixed(1)).join('') + 'H' + x(points.length - 1)
   const at = hover ?? points.length - 1, p = points[at]
   if (!p) return null
   return <figure className="trend">
@@ -36,9 +40,11 @@ export default function Trend({ points, dp, avgDp, name }: { points: Point[]; dp
       {[0, 1, 2, 3, 4].map(i => <g key={i}><line x1={L} x2={W - R} y1={y(i * step)} y2={y(i * step)} className="grid" />
         <text x={L - 8} y={y(i * step) + 4} textAnchor="end">{+(i * step).toFixed(2)}</text></g>)}
       <line x1={x(at)} x2={x(at)} y1={T} y2={H - B} className="cross" />
-      <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a7dff" stopOpacity=".5" /><stop offset="1" stopColor="#0a7dff" stopOpacity="0" /></linearGradient></defs>
-      <path d={path(rolling) + `L${x(points.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`} fill="url(#fade)" />
+      <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fade" stopOpacity=".5" /><stop offset="1" className="fade" stopOpacity="0" /></linearGradient></defs>
+      <path d={path(rolling) + `L${x(points.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`} fill="url(#fade)" className="under" />
+      {points.map((q, i) => <path key={i} d={spire(i, q.value)} className={i === at ? 'spire now' : 'spire'} />)}
       <path d={path(rolling)} className="avg" />
+      <path d={steps + `V${y(0)}H${x(0)}Z`} className="stepfill" /><path d={steps} className="steps" />
       {points.map((q, i) => <circle key={i} cx={x(i)} cy={y(q.value)} r={i === at ? 6 : 4} className="pt" />)}
       <text x={L} y={H - 6}>{points[0].day}</text><text x={W - R} y={H - 6} textAnchor="end">{points[points.length - 1].day}</text>
     </svg>

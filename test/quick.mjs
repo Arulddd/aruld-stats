@@ -37,6 +37,11 @@ const lic = await (await fetch(url + '/api/licence')).json()
 assert.deepEqual([lic.on, lic.limited, lic.licensed], [true, true, false])
 assert.match((await post('/api/licence', JSON.stringify({ key: 'FIEND-abc.def' }))).error, /isn’t valid/)
 assert.match((await post('/api/licence', JSON.stringify({ key: 'ABCD-2345' }))).error, /XXXX-XXXX-XXXX/)
+// The style is remembered, and anything unknown falls back to the original look
+assert.match(await (await fetch(url)).text(), /data-style="original"/)
+assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'gothic' })), { style: 'gothic' })
+assert.match(await (await fetch(url)).text(), /data-style="gothic"/)
+assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'nope' })), { style: 'original' })
 // Five free maps, then a key is needed
 const map = { played_on: '2026-12-01', mode: 'hardpoint', map: 'Lotus', match_type: 'league', opponent: null, score_us: 250, score_them: 200, result: 'win', notes: null, players: reading.left_players.map((p, i) => ({ ...p, side: 'us', position: i + 1, name: 'P' + i, is_me: i === 0 })) }
 for (let i = 0; i < 5; i++) assert.ok((await post('/api/matches', JSON.stringify(map))).id)

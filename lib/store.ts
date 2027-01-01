@@ -4,6 +4,7 @@ import { copyFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/prom
 import { homedir } from 'node:os'
 import path from 'node:path'
 import type { Goal } from './insights'
+import type { Style } from './styles'
 import { Match, MODE_KEYS, Player, STAT_KEYS, bareName, blankPlayer } from './types'
 
 const dir = process.env.STATS_DIR || path.join(homedir(), 'AruldStats')
@@ -35,7 +36,7 @@ function change<T>(fn: (list: Match[]) => { list: Match[]; out: T }): Promise<T>
   return job
 }
 
-type Settings = { player?: string; share?: boolean; id?: string; licence?: string; trial?: number }
+type Settings = { player?: string; share?: boolean; id?: string; licence?: string; trial?: number; style?: Style }
 const settingsFile = path.join(dir, 'settings.json'), adminFile = path.join(dir, 'admin.json')
 export async function settings(): Promise<Settings> {
   try { return JSON.parse(await readFile(settingsFile, 'utf8')) ?? {} } catch { return {} }

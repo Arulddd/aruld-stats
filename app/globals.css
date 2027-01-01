@@ -183,3 +183,4 @@ h3 { font:700 25px/1.1 var(--head); margin:0 } .pickteam { font-size:18px; margi
 code { font:15px/1.5 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; color:#cfe0f2 } .setup { padding:16px 20px; max-width:none } .setup p { margin:0 0 10px } .setup code { flex:0 1 auto }
 .newkey { display:grid; gap:10px; justify-items:start; margin:20px 0; padding:18px 20px; background:#06224d; border:1px solid #1d5fc0 } .newkey p { margin:0 }
 .locked-add { max-width:640px } .keyform { margin-top:20px } .buy { display:inline-block; padding:12px 26px; background:var(--neon); color:#00141c; font:700 21px/1.2 var(--head); text-decoration:none }
+.fade { stop-color:#0a7dff } .spire,.steps,.stepfill { display:none }
