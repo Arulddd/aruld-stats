@@ -1,5 +1,4 @@
-/* The other looks. Original in dark mode is globals.css on its own; everything else is switched on by attributes on <html>:
-   data-style, data-mode (dark or light) and data-flat (anything but Original in the dark).
+/* The looks. Each is switched on by attributes on <html>: data-style, data-mode (dark or light) and data-flat (always there).
    First, what they all share: flat colours from the variables below, instead of the chrome and cut corners. */
 html[data-flat] {
   background:var(--bg);
@@ -128,19 +127,26 @@ html[data-style=cyber][data-mode=light] {
   --act:#0b6a67; --on-act:#fff; --pressed:#b5dcda; --me:#0f5f63; --avg:#0b6a67; --dot:#c22a5b; --bar:#a5d2d0; --note:#124f59; --lead:#124f59; --stepfill:#9fd0ce; --pick:#a5d2d0; --avoid:#eebccb; --seam:#9a99ba;
   .hero .boardhead .us { text-shadow:-2px 0 #c22a5b66,2px 0 #0b6a6766 }
 }
-/* Original in the light: the same electric blue and cut corners, on pale blue-grey. */
-html[data-style=original][data-mode=light] {
-  --bg:#dfe7f0; --panel:#edf2f8; --field:#f3f6fa; --strip:#020a18; --ink:#07182e; --muted:#44586f; --line:#bccada; --rule:#0050ff; --edge:#6f88a5; --hover:#cedbea; --neon:#0057d9; --deep:#0050ff; --coral:#b0321a; --good:#0a6b4a; --won:#0a6b4a; --on-won:#fff; --them:#b0321a; --gold:#ffc24a;
-  --act:linear-gradient(180deg,#1c84f5,#0052cf); --on-act:#fff; --pressed:#bcd6fb; --me:linear-gradient(90deg,#0a55e0,#0b3f9f); --on-me:#fff; --avg:#07182e; --dot:#0a6bff; --bar:#9cc2f8; --note:linear-gradient(120deg,#0a4fd0,#062f7d); --on-note:#fff; --lead:linear-gradient(150deg,#0a5ae6,#08388f); --on-lead:#fff; --lead-sub:#d5e6fc; --round:0px; --bold:700;
+/* Fiend (saved as "original"): black and electric blue from the logo, kept plain. The sliced wordmark is the only flourish, so the numbers do the talking. */
+html[data-style=original] {
+  --bg:#05090f; --panel:#0c1522; --field:#0a121d; --strip:#05090f; --ink:#f4f8fc; --muted:#9db1c6; --line:#1a293b; --rule:#2d435e; --edge:#425a76; --hover:#132236; --neon:#1fa2ff; --deep:#1fa2ff; --coral:#ff806a; --good:#4bd99c; --won:#4bd99c; --on-won:#00140c; --them:#9db1c6; --gold:#ffc24a;
+  --act:#0a66f0; --on-act:#fff; --pressed:#0d3268; --me:#0c3f8a; --on-me:#fff; --avg:#f4f8fc; --dot:#1fa2ff; --bar:#0d3f88; --note:#0c3f8a; --on-note:#fff; --lead:#0b52cc; --on-lead:#fff; --lead-sub:#d9e8fd; --round:4px; --bold:700;
   --head:'Saira Condensed',sans-serif; --ui:var(--head); --body:'Saira Variable',sans-serif;
+  h1 { font-size:42px } h2 { font-size:27px } .who h1 { font-size:64px }
+  .top { max-width:none; background:var(--strip); border-bottom:1px solid var(--line); padding-block:6px; padding-inline:max(20px,calc((100vw - var(--wide))/2 + 20px)) } .top+* { margin-top:24px } main:not(.welcome) { padding-top:28px }
   .brand strong { font:400 42px/.9 'Bebas Neue',var(--head); letter-spacing:.02em } .brand.large strong { font-size:84px } .brand strong span:first-child { clip-path:polygon(0 0,100% 0,100% 36%,0 56%) } .brand strong span+span { display:block }
-  .tab { font-size:21px; font-weight:600 } .plain td { font-size:21px } .seg button { font-size:19px }
-  .primary { font-size:20px; clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%) } .primary:focus-visible { outline:none; box-shadow:inset 0 0 0 3px #fff }
-  .tile { clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%) } .tile:not(.lead,.first) { box-shadow:inset 0 -2px #8fb4e6 } .trend { background:var(--panel); padding:18px; clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%) }
-  .hero .board { background:var(--panel); padding:26px 22px 22px; clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px) } .hero .board::before { display:block }
-  .boardhead .us { color:#0057d9 } .boardhead em { padding:3px 20px; color:#fff; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%) } .boardhead em.win { background:var(--good); color:#fff } .boardhead em.loss { background:var(--coral); color:#fff }
-  .team table { border-top:3px solid var(--neon) } .team.them table { border-top-color:var(--coral) } .streak i { clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%) } .streak .loss { background:var(--coral); color:#fff; box-shadow:none }
-  .maps article,.goals article { box-shadow:inset 0 3px #8fb4e6 } .maps .pick,.goals .hit { box-shadow:inset 0 3px var(--good) } .maps .avoid { box-shadow:inset 0 3px var(--coral) } .list details { box-shadow:inset 5px 0 #8fa5bd } .list details.win { box-shadow:inset 5px 0 var(--good) } .list details.loss { box-shadow:inset 5px 0 var(--coral) }
+  .tab { font-size:20px; font-weight:600 } .tab[aria-current]::after { left:12px; right:12px; bottom:0 } .plain td { font-size:20px } .seg button { font-size:18px } .primary { font-size:20px; padding-inline:22px }
+  .hero .board,.trend { background:var(--panel); border:1px solid var(--line); border-radius:var(--round); padding:24px } .hero .boardhead { padding-bottom:10px } .hero .boardhead span { font-size:116px; letter-spacing:-.02em }
+  .boardhead em { padding:3px 14px; border-radius:3px; font-size:18px } .boardhead em.win { background:var(--won); color:var(--on-won) } .boardhead em.loss { background:var(--coral); color:#2a0500 }
+  .tile,.records,.update,.maps article,.goals article,.list details,.badges li,.latestgoals li { border-radius:var(--round) } .tile { border:1px solid var(--line) } .tile.lead,.tile.first { border-color:transparent } .tile dd { font-size:42px } .tile.lead dd:not(.delta) { font-size:76px }
+  .maps article,.goals article,.badges li,.latestgoals li { border:1px solid var(--line) } .maps .pick,.goals .hit { border-color:var(--good) } .maps .avoid { border-color:var(--coral) } .goals .hit { box-shadow:none }
+  .list details { border:1px solid var(--line); border-left:3px solid var(--edge) } .list details.win { border-left-color:var(--good) } .list details.loss { border-left-color:var(--coral) }
+  .streak i,.hits i { border-radius:3px } .update .primary { background:#fff; color:#0a3f8c }
+}
+html[data-style=original][data-mode=light] {
+  --bg:#eef2f7; --panel:#fbfcfe; --field:#fff; --strip:#05090f; --ink:#0a1626; --muted:#4c6078; --line:#d2dce7; --rule:#9fb0c3; --edge:#7b90a8; --hover:#e1e9f2; --neon:#0a5ad6; --deep:#0a5ad6; --coral:#b0321a; --good:#0a6b4a; --won:#0a6b4a; --on-won:#fff; --them:#4c6078;
+  --act:#0a5ad6; --pressed:#cfe0fa; --me:#0b4bb3; --avg:#0a1626; --dot:#0a6bff; --bar:#b3cff7; --note:#0b4bb3; --lead:#0b4bb3;
+  .boardhead em.loss { color:#fff }
 }
 /* In light mode the header stays dark: the Aruld logo and Windows' own buttons are both drawn for a dark background. */
 html[data-mode=dark] { color-scheme:dark }
@@ -151,4 +157,4 @@ html[data-mode=light] {
 }
 html[data-mode=light][data-style=original] .top { --neon:#19b9ff } html[data-mode=light][data-style=gothic] .top { --neon:#d8475c } html[data-mode=light][data-style=cyber] .top { --neon:#7fdcd6; --act:#7fdcd6; --on-act:#0d1a1f } html[data-mode=light][data-style=clean] .top { --neon:#7ea2e6 }
 @media (min-width:1200px) { html[data-style=clean][data-mode] .top { padding-inline:20px } html[data-style=clean][data-mode] .top+* { margin-top:10px } }
-html[data-mode=light][data-style=cyber] .update .primary { background:#7fdcd6; color:#0d1a1f } html[data-mode=light][data-style=original] .update .primary { background:#fff; color:#0046b8 }
+html[data-mode=light][data-style=cyber] .update .primary { background:#7fdcd6; color:#0d1a1f }

@@ -1,9 +1,9 @@
 /** The looks people can pick at the top of the app, each in dark or light. Each one is a block in app/styles.css or app/more-styles.css. */
-export const STYLES = { original: 'Original', clean: 'Clean', gothic: 'Gothic', cyber: 'Cyberpunk', broadcast: 'Broadcast', tactical: 'Tactical', arcade: 'Retro arcade', team: 'Team colours', newspaper: 'Newspaper', blueprint: 'Blueprint', contrast: 'High contrast' } as const
+export const STYLES = { original: 'Fiend', clean: 'Clean', gothic: 'Gothic', cyber: 'Cyberpunk', broadcast: 'Broadcast', tactical: 'Tactical', arcade: 'Retro arcade', team: 'Team colours', newspaper: 'Newspaper', blueprint: 'Blueprint', contrast: 'High contrast' } as const
 export type Style = keyof typeof STYLES
 export const asStyle = (v: unknown): Style => (typeof v === 'string' && Object.hasOwn(STYLES, v) ? (v as Style) : 'original')
-/** What <html> needs for a look. Original in the dark is globals.css alone; everything else builds on the flat colours in app/styles.css. */
-export const lookAttrs = (style: Style, dark: boolean) => ({ 'data-style': style, 'data-mode': dark ? 'dark' : 'light', 'data-flat': style === 'original' && dark ? undefined : '' })
+/** What <html> needs for a look. They all build on the flat colours in app/styles.css. */
+export const lookAttrs = (style: Style, dark: boolean) => ({ 'data-style': style, 'data-mode': dark ? 'dark' : 'light', 'data-flat': '' })
 
 /** The two colours people pick for the Team colours style: main, then second. */
 export type Team = [string, string]
