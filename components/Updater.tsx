@@ -1,6 +1,5 @@
 'use client'
 import { ReactNode, useEffect, useState } from 'react'
-import StylePicker from './StylePicker'
 
 type Result = { error?: string; cancelled?: boolean }
 type Found = { version: string; manual: boolean }
@@ -67,7 +66,6 @@ export default function Footer({ player, onRename, sharing, licence }: { licence
   return <footer className="foot">
     <span>Tracking <b>{player}</b></span>
     <button onClick={onRename}>Change name</button>
-    <StylePicker />
     {licence}
     {version && <span>Version {version}</span>}
     {version && <CheckButton version={version} />}
