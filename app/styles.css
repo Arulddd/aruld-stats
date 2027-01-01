@@ -69,7 +69,7 @@ html[data-style=gothic] {
   .tab { font-size:20px } .plain td { font-size:19px } .tile.four dd:not(.delta) { font-size:58px } .tile .delta { font-size:17px }
   .tile,.tile.lead,.tile.first { border:1px solid var(--rule) } .tile.lead,.tile.first { border-color:var(--ink) }
   .maphead h3,.num,.result,.badges span b,.rolename { font-family:var(--head) } .plain td.num { font-family:var(--ui) }
-  .pt { opacity:0 } .under,.cross { display:none } .spire { display:inline; fill:var(--spire) } .spire.now { fill:var(--spire-now) } .dot { border-radius:50% 50% 0 0 }
+  .pt { opacity:0 } .trend .under,.cross { display:none } .spire { display:inline; fill:var(--spire) } .spire.now { fill:var(--spire-now) } .dot { border-radius:50% 50% 0 0 }
   .update .primary { background:#e9e2d4; color:#2a0509 }
   .list details { border:1px solid var(--line) } .records,.update { border:1px solid var(--ink) } .rolename { color:var(--ink) }
 }
@@ -101,7 +101,7 @@ html[data-style=cyber] {
   .seg { gap:6px } .seg button { margin:0; border-color:var(--seam) }
   .hero .board { background:var(--panel); clip-path:var(--notch); padding:22px 26px 28px } .hero .boardhead { justify-content:flex-start; gap:18px } .hero .boardhead span { flex:none; font-size:100px; letter-spacing:-.03em } .hero .boardhead .us { text-shadow:-3px 0 #ff7d9c80,3px 0 #7fdcd680 } .hero .boardhead .them { order:1; border-left:3px solid #77759f; padding-left:20px } .hero .boardhead p { order:2; text-align:left; margin-left:12px } .hero .boardhead em { margin:2px 0 0 }
   .team table { border-top:2px solid var(--neon) } .team.them table { border-top-color:#ff7d9c } .tile { padding:14px 18px }
-  .avg,.under { display:none } .steps { display:inline; fill:none; stroke:var(--neon); stroke-width:2 } .stepfill { display:inline; fill:var(--stepfill); fill-opacity:.5 } .dot { border-radius:0 } .pt { stroke-width:1.5 }
+  .avg,.trend .under { display:none } .steps { display:inline; fill:none; stroke:var(--neon); stroke-width:2 } .stepfill { display:inline; fill:var(--stepfill); fill-opacity:.5 } .dot { border-radius:0 } .pt { stroke-width:1.5 }
   .maps article { background:linear-gradient(to right,var(--tint,var(--hover)) var(--w),transparent var(--w)) top/100% 62px no-repeat,var(--panel); clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%) } .maps p { margin-top:24px } .maps .pick { --tint:var(--pick) } .maps .avoid { --tint:var(--avoid) } .maphead { padding-right:14px } .records,.update { clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%) }
 }
 @media (min-width:1100px) { html[data-style=cyber] {
