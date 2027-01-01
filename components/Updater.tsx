@@ -60,7 +60,7 @@ function CheckButton({ version }: { version: string }) {
   return <><button onClick={check} disabled={busy}>{busy ? 'Checking…' : 'Check for updates'}</button><span role="status">{said}</span></>
 }
 
-export default function Footer({ player, onRename, sharing, licence }: { licence: ReactNode; player: string; onRename: () => void; sharing: { available: boolean; share: boolean | null; choose: (v: boolean) => void } }) {
+export default function Footer({ player, onRename, sharing, licence, profile }: { licence: ReactNode; profile: ReactNode; player: string; onRename: () => void; sharing: { available: boolean; share: boolean | null; choose: (v: boolean) => void } }) {
   const [version, setVersion] = useState('')
   useEffect(() => { window.aruldApp?.version().then(setVersion) }, [])
   return <footer className="foot">
@@ -72,5 +72,6 @@ export default function Footer({ player, onRename, sharing, licence }: { licence
     <span className="credit">Developed by <img src="/logo.webp" alt="Aruld" width={736} height={404} /></span>
     <span>The only official site is <a href="https://statfiend.net/" target="_blank" rel="noreferrer">statfiend.net</a></span>
     {sharing.available && sharing.share !== null && <label className="inline tick"><input type="checkbox" checked={sharing.share} onChange={e => sharing.choose(e.target.checked)} />Let Aruld see I’m using the app (name, version and when)</label>}
+    {profile}
   </footer>
 }

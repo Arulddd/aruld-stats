@@ -46,6 +46,8 @@ assert.deepEqual(await post('/api/style', JSON.stringify({ style: 'nope', team: 
 const team = await (await fetch(url + '/api/team')).json()
 assert.deepEqual([team.available, team.licensed, team.code, team.players], [true, false, null, []])
 assert.match((await post('/api/team', JSON.stringify({ action: 'create' }))).error, /needs an access key/)
+// Nobody has a public profile unless they choose one
+assert.deepEqual(await (await fetch(url + '/api/profile')).json(), { available: true, choice: null, removing: false })
 // Five free maps, then a key is needed
 const map = { played_on: '2026-12-01', mode: 'hardpoint', map: 'Lotus', match_type: 'league', opponent: null, score_us: 250, score_them: 200, result: 'win', notes: null, players: reading.left_players.map((p, i) => ({ ...p, side: 'us', position: i + 1, name: 'P' + i, is_me: i === 0 })) }
 for (let i = 0; i < 5; i++) assert.ok((await post('/api/matches', JSON.stringify(map))).id)

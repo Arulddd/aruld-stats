@@ -1,4 +1,4 @@
-// Stat Fiend usage list and access keys. Lives in a Google Sheet: Extensions > Apps Script.
+// Stat Fiend usage list, access keys, teams and public profiles. Lives in a Google Sheet: Extensions > Apps Script.
 // Run setup once: it makes the admin key and shows it in the log. The key is never in this code.
 const MAX_USERS = 2000;
 
@@ -24,6 +24,7 @@ function tab(name, headings) {
 const users = () => tab('Users', ['ID', 'Name', 'Version', 'First seen', 'Last seen', 'Check-ins']);
 const keys = () => tab('Keys', ['Short key', 'For', 'Made', 'ID', 'Full key']);
 const teams = () => tab('Teams', ['Team', 'Player', 'Change', 'Updated', 'Scrambled matches']);
+const profiles = () => tab('Profiles', ['ID', 'Name', 'Search name', 'Updated', 'Stats']);
 const clean = s => String(s || '').replace(/[\u0000-\u001f]/g, '').replace(/^[=+\-@\s']+/, '').slice(0, 40);
 const allowed = given => { const key = PropertiesService.getScriptProperties().getProperty('KEY'); return !!key && given === key; };
 
@@ -85,6 +86,41 @@ function syncTeam(t) {
   }) });
 }
 
+// Public profiles. Only players who chose to be public are here, and going private deletes their row. To take one down yourself, delete its row.
+const MAX_PROFILES = 5000, ROLES = ['Does it all', 'Support', 'Slayer', 'Objective', 'All-rounder'], MODES = ['hardpoint', 'snd', 'hijack'];
+const STATS = ['maps', 'w', 'l', 'd', 'kills', 'kd', 'score', 'obj_time', 'plants', 'defuses', 'captures', 'data_uploaded'];
+function numbers(o) {
+  const out = {};
+  STATS.forEach(k => { if (o && typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0 && o[k] < 1e7) out[k] = o[k]; });
+  return out;
+}
+function profile(p) {
+  const sheet = profiles(), isId = s => /^[0-9a-f]{32}$/.test(s);
+  if (p.find !== undefined) {
+    const q = String(p.find).trim().toLowerCase().slice(0, 40), last = sheet.getLastRow();
+    if (q.length < 2 || last < 2) return reply({ ok: true, found: [] });
+    const rank = r => (r[2] === q ? 0 : r[2].indexOf(q) === 0 ? 1 : 2);
+    const found = sheet.getRange(2, 1, last - 1, 5).getValues().filter(r => r[0] && r[0] !== p.me && String(r[2]).indexOf(q) >= 0).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+    return reply({ ok: true, found: found.map(r => ({ name: r[1], updated: r[3], stats: JSON.parse(r[4]) })) });
+  }
+  const rows = sheet.getDataRange().getValues(), id = String(p.remove || (p.put || {}).id || '');
+  if (!isId(id)) return reply({ error: 'bad profile' });
+  const at = rows.findIndex((r, i) => i > 0 && r[0] === id);
+  if (p.remove) {
+    if (at > 0) sheet.deleteRow(at + 1);
+  } else {
+    const name = clean(p.put.name), s = p.put.stats || {}, stats = numbers(s);
+    if (!name || !stats.maps) return reply({ error: 'bad profile' });
+    if (at < 0 && rows.length > MAX_PROFILES) return reply({ error: 'full' });
+    stats.role = ROLES.indexOf(s.role) >= 0 ? s.role : null;
+    stats.modes = {};
+    MODES.forEach(m => { if (s.modes && s.modes[m]) stats.modes[m] = numbers(s.modes[m]); });
+    sheet.getRange(at < 0 ? rows.length + 1 : at + 1, 1, 1, 5).setValues([[id, name, name.toLowerCase(), new Date().toISOString(), JSON.stringify(stats)]]);
+  }
+  SpreadsheetApp.flush();
+  return reply({ ok: true });
+}
+
 function reply(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -96,6 +132,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.code) return findKey(String(d.code));
     if (d.team) { lock.waitLock(20000); return syncTeam(d.team); }
+    if (d.profile) { if (d.profile.find === undefined) lock.waitLock(20000); return profile(d.profile); }
     if (d.admin) { lock.waitLock(15000); return changeKeys(d); }
     const id = String(d.id || ''), version = String(d.version || '');
     const name = clean(d.name);

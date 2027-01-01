@@ -21,6 +21,9 @@ import { SharingQuestion, useSharing } from '@/components/Sharing'
 import KeyDesk from '@/components/KeyDesk'
 import { LicenceNote, Locked, useLicence } from '@/components/Licence'
 import Profile from '@/components/Profile'
+import PublicProfilePage, { ProfileQuestion, ProfileSwitch } from '@/components/PublicProfile'
+import { useProfile } from '@/components/useProfile'
+import type { PublicProfile } from '@/lib/public'
 import { OpenPlayer } from '@/components/PlayerLink'
 import { ME } from '@/lib/profile'
 import Bests from '@/components/Bests'
@@ -30,7 +33,7 @@ import PlayerName from '@/components/PlayerName'
 import Footer, { UpdateBanner } from '@/components/Updater'
 
 const TABS = { form: 'Form', matches: 'Matches', prep: 'Prep', goals: 'Goals', week: 'Week', lobby: 'Lobby', team: 'Team', bests: 'Bests', profile: 'Profile' } as const
-type Tab = keyof typeof TABS | 'add' | 'admin'
+type Tab = keyof typeof TABS | 'add' | 'admin' | 'public'
 
 export default function Page() {
   const [matches, setMatches] = useState<Match[] | null>(null)
@@ -42,6 +45,7 @@ export default function Page() {
   const [tab, setTab] = useState<Tab>('form')
   const [editing, setEditing] = useState<Match | null>(null)
   const [who, setWho] = useState<{ id: string; from: Tab | null }>({ id: ME, from: null })
+  const [seen, setSeen] = useState<{ who: PublicProfile; from: Tab } | null>(null), [asking, setAsking] = useState(false)
   const [queued, setQueued] = useState(0)
   const [hideBadges, setHideBadges] = useState(false)
   const [batch, setBatch] = useState<{ list: Match[]; open: boolean }>({ list: [], open: false })
@@ -57,6 +61,7 @@ export default function Page() {
   const own = matches?.filter(m => !m.shared)
   // Changes whenever something my teammates should see changes.
   const team = useTeam(load, own && player ? JSON.stringify([player, own.map(({ notes: _, ...m }) => m)]) : '')
+  const profile = useProfile(own && player ? JSON.stringify([player, own.map(({ notes: _, ...m }) => m)]) : '')
   useEffect(() => {
     load()
     fetch('/api/admin?probe').then(r => r.json()).then(d => setAdmin(d.enabled === true)).catch(() => {})
@@ -68,6 +73,7 @@ export default function Page() {
   if (player === null || renaming) return <PlayerName current={player} onSaved={n => { setPlayer(n); setRenaming(false) }} onCancel={player ? () => setRenaming(false) : undefined} />
 
   const openPlayer = (id: string) => { setWho(w => ({ id, from: tab === 'profile' ? w.from ?? 'profile' : tab })); setEditing(null); setTab('profile'); toTop() }
+  const openPublic = (p: PublicProfile) => { setSeen(s => ({ who: p, from: tab === 'public' ? s?.from ?? 'form' : tab })); setEditing(null); setTab('public'); toTop() }
   const go = (t: Tab) => { setWho({ id: ME, from: null }); setEditing(null); setTab(t); toTop() }
   const saved = async () => { await load(); go('matches') }
   const added = async (m: Match, more: boolean) => {
@@ -86,7 +92,8 @@ export default function Page() {
   }
 
   return <>
-    {!!matches?.length && <Finder matches={matches} myName={player} onOpen={openPlayer} />}
+    <Finder matches={matches ?? []} myName={player} online={profile.available} onOpen={openPlayer} onOpenPublic={openPublic} />
+    {profile.available && (profile.choice === null || asking) && <ProfileQuestion player={player} profile={profile} onDone={() => setAsking(false)} />}
     <header className="top">
       <Brand />
       <nav aria-label="Main">
@@ -117,6 +124,7 @@ export default function Page() {
       {editing ? <EditMatch key={editing.id} match={editing} existing={own ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
         : tab === 'add' ? null
         : tab === 'admin' ? <><Admin /><KeyDesk /></>
+        : tab === 'public' && seen ? <PublicProfilePage who={seen.who} onBack={() => go(seen.from)} />
         : tab === 'team' ? <Team team={team} />
         : !matches ? !error && <p className="muted">Loading your matches…</p>
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
@@ -130,6 +138,6 @@ export default function Page() {
         : <Profile key={who.id} matches={matches} id={who.id} myName={player} onBack={who.from ? () => go(who.from!) : undefined} />}
     </main></OpenPlayer.Provider>
     <AdminUnlock onUnlocked={() => { setAdmin(true); go('admin') }} />
-    <Footer licence={<LicenceNote state={licence.state} onDone={licence.load} />} sharing={sharing} player={player} onRename={() => setRenaming(true)} />
+    <Footer licence={<LicenceNote state={licence.state} onDone={licence.load} />} sharing={sharing} profile={<ProfileSwitch profile={profile} onAsk={() => setAsking(true)} />} player={player} onRename={() => setRenaming(true)} />
   </>
 }

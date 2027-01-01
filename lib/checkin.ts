@@ -53,6 +53,14 @@ export async function callTeam(team: TeamCall): Promise<{ id: string; rev: strin
   return data.members
 }
 
+/** Public profiles. Only called with someone's stats once they've chosen to be public: see lib/publish.ts. */
+export async function callProfiles(profile: { put: { id: string; name: string | null; stats: object } } | { remove: string } | { find: string; me?: string }): Promise<{ ok?: true; found?: unknown[] }> {
+  const res = await fetch(CHECKIN_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(25000), body: JSON.stringify({ profile }) }).catch(() => null)
+  const data = await res?.json().catch(() => null)
+  if (!data || data.error) throw new TypeError('Public profiles can’t be reached right now. Try again later.')
+  return data
+}
+
 let cache: { at: number; value: { latest: string | null; downloads: number | null } } | null = null
 /** GitHub's own public count of installer downloads. Kept for ten minutes, because GitHub limits how often it can be asked. */
 export async function releases() {
