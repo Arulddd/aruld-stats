@@ -18,6 +18,7 @@ function tab(name, headings) {
     sheet.getRange('A:M').setNumberFormat('@');
     sheet.getRange(1, 1, 1, headings.length).setValues([headings]);
   }
+  if (sheet.getLastRow() >= sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 500);
   return sheet;
 }
 const users = () => tab('Users', ['ID', 'Name', 'Version', 'First seen', 'Last seen', 'Check-ins']);
