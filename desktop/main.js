@@ -73,7 +73,7 @@ else {
       win.on('page-title-updated', e => e.preventDefault())
       win.webContents.setWindowOpenHandler(({ url: to }) => {
         // The Buy button opens Stat Fiend's own website in the browser. Nothing else can open a window.
-        if (to.startsWith('https://statfiend.aruld.workers.dev/')) shell.openExternal(to)
+        if (['https://statfiend.net/', 'https://statfiend.aruld.workers.dev/'].some(a => to.startsWith(a))) shell.openExternal(to)
         return { action: 'deny' }
       })
       win.webContents.on('will-navigate', (e, to) => { if (new URL(to).origin !== url) e.preventDefault() })

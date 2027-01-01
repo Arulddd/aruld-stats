@@ -11,7 +11,7 @@ export const PUBLIC_CODE: string = 'MCowBQYDK2VwAyEAMlr7otz34Jc4zjSXcogBo5OoF8hD
 export const LIMIT_ON: boolean = true
 export const FREE_MAPS = 5
 /** Where the Buy button goes. Empty hides it. */
-export const BUY_URL: string = 'https://statfiend.aruld.workers.dev/#buy'
+export const BUY_URL: string = 'https://statfiend.net/#buy'
 
 type Info = { id: string; name: string; made: string }
 export function checkKey(raw: string, code = PUBLIC_CODE): Info {
