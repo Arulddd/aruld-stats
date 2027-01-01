@@ -19,16 +19,16 @@ export default function Matches({ matches, onEdit, onDelete }: { matches: Match[
         <summary>
           <span className={'result ' + m.result}>{m.result === 'win' ? 'Win' : m.result === 'loss' ? 'Loss' : 'Draw'}</span>
           <span className="num">{m.score_us}-{m.score_them}</span>
-          <span className="what">{MODES[m.mode].label}{m.map && ' on ' + m.map}<small>{shortDate(m.played_on)}, {m.match_type}{m.opponent && ' against ' + m.opponent}</small></span>
+          <span className="what">{MODES[m.mode].label}{m.map && ' on ' + m.map}<small>{shortDate(m.played_on)}, {m.match_type}{m.opponent && ' against ' + m.opponent}{m.shared && `, added by ${m.shared}`}</small></span>
           <span className="num">{me?.kills ?? '–'} kills{kd != null && <small>{fmt(kd, 2)} K/D</small>}</span>
         </summary>
         <Scoreboard match={m} />
         {m.notes && <p>{m.notes}</p>}
         <div className="row start">
           {me && <ShareButton match={m} matches={matches} />}
-          <button onClick={() => onEdit(m)}>Edit match</button>
+          {m.shared ? <span className="muted">Added by {m.shared}, so you can’t change it here. To fill in your deaths, add your own screenshot of this map.</span> : <><button onClick={() => onEdit(m)}>Edit match</button>
           {confirming === m.id ? <><button className="danger" onClick={() => onDelete(m)}>Delete for good</button><button className="quiet" onClick={() => setConfirming(null)}>Keep it</button></>
-            : <button className="quiet" onClick={() => setConfirming(m.id!)}>Delete match</button>}
+            : <button className="quiet" onClick={() => setConfirming(m.id!)}>Delete match</button>}</>}
         </div>
       </details>
     })}</div>}

@@ -15,13 +15,14 @@ function tab(name, headings) {
   let sheet = book.getSheetByName(name);
   if (!sheet) {
     sheet = book.insertSheet(name);
-    sheet.getRange('A:F').setNumberFormat('@');
+    sheet.getRange('A:M').setNumberFormat('@');
     sheet.getRange(1, 1, 1, headings.length).setValues([headings]);
   }
   return sheet;
 }
 const users = () => tab('Users', ['ID', 'Name', 'Version', 'First seen', 'Last seen', 'Check-ins']);
 const keys = () => tab('Keys', ['Short key', 'For', 'Made', 'ID', 'Full key']);
+const teams = () => tab('Teams', ['Team', 'Player', 'Change', 'Updated', 'Scrambled matches']);
 const clean = s => String(s || '').replace(/[\u0000-\u001f]/g, '').replace(/^[=+\-@\s']+/, '').slice(0, 40);
 const allowed = given => { const key = PropertiesService.getScriptProperties().getProperty('KEY'); return !!key && given === key; };
 
@@ -48,6 +49,41 @@ function changeKeys(d) {
   return reply({ ok: true });
 }
 
+// Team sync. One row for each player in a team. Their matches arrive scrambled with the team code, which is never sent here, so this sheet can't be used to read them.
+const MAX_TEAM = 8, MAX_TEAM_ROWS = 4000, CELL = 45000, CELLS = 8;
+function syncTeam(t) {
+  const room = String(t.room || ''), me = String(t.member || ''), have = t.have || {};
+  if (!/^[0-9a-f]{64}$/.test(room) || !/^[0-9a-f]{16}$/.test(me)) return reply({ error: 'bad team' });
+  const sheet = teams(), last = sheet.getLastRow();
+  let rows = last > 1 ? sheet.getRange(2, 1, last - 1, 4).getValues().map((r, i) => ({ at: i + 2, room: r[0], id: r[1], rev: r[2], updated: r[3] })) : [];
+  const total = rows.length;
+  rows = rows.filter(r => r.room === room);
+  const mine = rows.find(r => r.id === me);
+  if (t.leave) {
+    if (mine) sheet.deleteRow(mine.at);
+    SpreadsheetApp.flush();
+    return reply({ ok: true, members: [] });
+  }
+  if (t.put) {
+    const data = String(t.put.data || ''), rev = String(t.put.rev || '');
+    if (!/^z[\w-]+$/.test(data) || data.length > CELL * CELLS || !/^[0-9a-f]{16}$/.test(rev)) return reply({ error: 'bad team' });
+    if (!mine && !rows.length && !t.create) return reply({ error: 'no team' });
+    if (!mine && rows.length >= MAX_TEAM) return reply({ error: 'team full' });
+    if (!mine && total >= MAX_TEAM_ROWS) return reply({ error: 'full' });
+    const now = new Date().toISOString(), cells = Array.from({ length: CELLS }, (_, i) => data.slice(i * CELL, (i + 1) * CELL));
+    // Later cells could start with a sign that Sheets treats as a sum, so each one gets a letter in front.
+    const row = [room, me, rev, now].concat(cells.map(c => c && 'z' + c)), at = mine ? mine.at : last + 1;
+    sheet.getRange(at, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+    SpreadsheetApp.flush();
+    if (mine) { mine.rev = rev; mine.updated = now; } else rows.push({ at: at, id: me, rev: rev, updated: now });
+  }
+  return reply({ ok: true, members: rows.map(r => {
+    const out = { id: r.id, rev: r.rev, updated: r.updated };
+    if (r.id !== me && have[r.id] !== r.rev) out.data = sheet.getRange(r.at, 5, 1, CELLS).getValues()[0].map(c => String(c).slice(1)).join('');
+    return out;
+  }) });
+}
+
 function reply(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -58,6 +94,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.code) return findKey(String(d.code));
+    if (d.team) { lock.waitLock(20000); return syncTeam(d.team); }
     if (d.admin) { lock.waitLock(15000); return changeKeys(d); }
     const id = String(d.id || ''), version = String(d.version || '');
     const name = clean(d.name);

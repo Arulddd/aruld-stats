@@ -40,6 +40,19 @@ export const publishKey = (admin: string, add: { code: string; key: string; name
 export const withdrawKey = (admin: string, remove: string) => keyList({ admin, remove })
 export const findKey = async (code: string) => String((await keyList({ code })).key ?? '')
 
+/** Team sync. `data` is already scrambled: see lib/sync.ts. */
+export type TeamCall = { room: string; member: string; have?: Record<string, string>; put?: { rev: string; data: string }; create?: boolean; leave?: boolean }
+export async function callTeam(team: TeamCall): Promise<{ id: string; rev: string; updated: string; data?: string }[]> {
+  const res = await fetch(CHECKIN_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000), body: JSON.stringify({ team }) }).catch(() => null)
+  const data = await res?.json().catch(() => null)
+  if (!data) throw new TypeError('Couldn’t reach your team. Check your internet and try again.')
+  if (data.error === 'no team') throw new TypeError('No team uses that code. Check it was typed exactly.')
+  if (data.error === 'team full') throw new TypeError('That team already has 8 players.')
+  if (data.error === 'bad check-in') throw new TypeError('Team sync isn’t switched on yet. Try again later.')
+  if (data.error || !Array.isArray(data.members)) throw new TypeError('Team sync isn’t working right now. Try again later.')
+  return data.members
+}
+
 let cache: { at: number; value: { latest: string | null; downloads: number | null } } | null = null
 /** GitHub's own public count of installer downloads. Kept for ten minutes, because GitHub limits how often it can be asked. */
 export async function releases() {

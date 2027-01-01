@@ -1,11 +1,12 @@
 import { all, clean, remove, save } from '@/lib/store'
+import { myMatches } from '@/lib/sync'
 import { countMap, needsRoom } from '@/lib/licence'
 import { failed, refuse } from '@/lib/guard'
 
 export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   const no = refuse(req); if (no) return no
-  try { return Response.json(await all()) } catch (e) { return failed(e) }
+  try { return Response.json(await myMatches()) } catch (e) { return failed(e) }
 }
 export async function POST(req: Request) {
   const no = refuse(req); if (no) return no

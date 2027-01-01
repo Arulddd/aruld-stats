@@ -192,3 +192,6 @@ code { font:15px/1.5 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; co
 .newkey { display:grid; gap:10px; justify-items:start; margin:20px 0; padding:18px 20px; background:#06224d; border:1px solid #1d5fc0 } .newkey p { margin:0 }
 .locked-add { max-width:640px } .keyform { margin-top:20px } .buy { display:inline-block; padding:12px 26px; background:var(--neon); color:#00141c; font:700 21px/1.2 var(--head); text-decoration:none }
 .fade { stop-color:#0a7dff } .spire,.steps,.stepfill { display:none }
+.teamsync { margin:0 0 36px } .teamsync p { margin:10px 0 } .teamsync form { align-items:end } .teamsync form input { min-width:280px } .teamcode code { font-size:22px; user-select:all }
+.linked { list-style:none; display:flex; flex-wrap:wrap; gap:10px 40px; margin:16px 0; padding:0 } .plain td small { font:400 14px/1.3 var(--body,inherit) }
+.plain td small { color:inherit; opacity:.8 } .teamtiles .tile { flex:1 1 130px } .teamtiles dd:not(.delta) { white-space:nowrap } .teamtiles .tile.lead { flex:1.5 1 170px } section.teamsync:not(:first-of-type) { margin-top:44px }

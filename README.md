@@ -14,7 +14,9 @@ Windows may show a blue warning because the app isn't signed. Click **More info*
 2. Upload a screenshot of the scoreboard, check the numbers and save.
 3. See your form, trends and best maps for each mode.
 
-Screenshots are read on your PC and never uploaded. The app goes online to check this page for new versions. If you say yes when it asks, it also tells Aruld you're using it: your in-game name, the app version and when you were last on. Your matches and stats are never sent, and you can switch it off at the bottom of the app.
+Screenshots are read on your PC and never uploaded. The app goes online to check this page for new versions. If you say yes when it asks, it also tells Aruld you're using it: your in-game name, the app version and when you were last on. Your matches and stats aren't part of that, and you can switch it off at the bottom of the app.
+
+If you link up with your team on the Team page, your in-game name and your maps are shared with everyone who has your team code. They're scrambled with that code before they leave your PC and kept in Aruld's Google Sheet, where they can't be read without it. Screenshots and notes are never shared. Leaving the team takes your maps out of the sheet.
 
 ## Taking screenshots
 

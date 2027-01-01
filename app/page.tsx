@@ -12,6 +12,8 @@ import Goals, { GoalResults } from '@/components/Goals'
 import Week from '@/components/Week'
 import { useExtras } from '@/components/useExtras'
 import Matches from '@/components/Matches'
+import Team from '@/components/Team'
+import { useTeam } from '@/components/useTeam'
 import Lobby from '@/components/Lobby'
 import Admin, { AdminUnlock } from '@/components/Admin'
 import { SharingQuestion, useSharing } from '@/components/Sharing'
@@ -26,7 +28,7 @@ import { NewBest, newBests } from '@/lib/bests'
 import PlayerName from '@/components/PlayerName'
 import Footer, { UpdateBanner } from '@/components/Updater'
 
-const TABS = { form: 'Form', matches: 'Matches', prep: 'Prep', goals: 'Goals', week: 'Week', lobby: 'Lobby', bests: 'Bests', profile: 'Profile' } as const
+const TABS = { form: 'Form', matches: 'Matches', prep: 'Prep', goals: 'Goals', week: 'Week', lobby: 'Lobby', team: 'Team', bests: 'Bests', profile: 'Profile' } as const
 type Tab = keyof typeof TABS | 'add' | 'admin'
 
 export default function Page() {
@@ -51,6 +53,9 @@ export default function Page() {
     setError('')
     setMatches((data as Match[]).map(m => ({ ...m, players: [...m.players].sort((a, b) => a.position - b.position) })).sort(byDate))
   }, [])
+  const own = matches?.filter(m => !m.shared)
+  // Changes whenever something my teammates should see changes.
+  const team = useTeam(load, own && player ? JSON.stringify([player, own.map(({ notes: _, ...m }) => m)]) : '')
   useEffect(() => {
     load()
     fetch('/api/admin?probe').then(r => r.json()).then(d => setAdmin(d.enabled === true)).catch(() => {})
@@ -96,7 +101,7 @@ export default function Page() {
       {error && <p className="alert" role="alert">{error} <button className="quiet" onClick={load}>Try again</button></p>}
       {/* Kept alive while hidden, so looking at another tab doesn't lose a batch that's half checked. */}
       {tab === 'add' && !editing && licence.locked && <Locked state={licence.state!} onDone={licence.load} />}
-      <div hidden={tab !== 'add' || !!editing || licence.locked}><AddMatch active={tab === 'add' && !editing && !licence.locked} existing={matches ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
+      <div hidden={tab !== 'add' || !!editing || licence.locked}><AddMatch active={tab === 'add' && !editing && !licence.locked} existing={own ?? []} myName={player} onQueue={setQueued} onSaved={added} onDone={() => go('matches')} /></div>
       {extras.error && <p className="alert" role="alert">{extras.error}</p>}
       <div className="callouts">
       {tab === 'matches' && !editing && matches && !hideBadges && <NewBadges matches={matches} added={batch.list} onSee={() => go('profile')} onClose={() => setHideBadges(true)} />}
@@ -107,9 +112,10 @@ export default function Page() {
         <button className="quiet" onClick={() => setRecords([])}>Close</button>
       </aside>}
       </div>
-      {editing ? <EditMatch key={editing.id} match={editing} existing={matches ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
+      {editing ? <EditMatch key={editing.id} match={editing} existing={own ?? []} myName={player} onSaved={saved} onCancel={() => go('matches')} />
         : tab === 'add' ? null
         : tab === 'admin' ? <><Admin /><KeyDesk /></>
+        : tab === 'team' ? <Team team={team} />
         : !matches ? !error && <p className="muted">Loading your matches…</p>
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
         : tab === 'form' ? <Form matches={matches} goals={extras.goals} onGoals={() => go('goals')} />

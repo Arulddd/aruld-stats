@@ -23,6 +23,8 @@ export type Match = {
   result: 'win' | 'loss' | 'draw'
   notes: string | null
   created_at?: string
+  /** Set when a teammate added this map, to say who. It can't be edited here. */
+  shared?: string
   players: Player[]
 }
 
