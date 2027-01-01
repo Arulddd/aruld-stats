@@ -94,7 +94,7 @@ tr.me,tr.me:hover { background:linear-gradient(90deg,#0a55e0,#062a6e 45%,#04142c
 .tile dt { color:var(--muted) } .tile dd { margin:0; font:700 48px/1.05 var(--head); background:var(--chrome); -webkit-background-clip:text; background-clip:text; color:transparent }
 .tile.lead { grid-column:span 2; --cut:24px; background:linear-gradient(150deg,#0a4fd0,#062257 45%,#040d1e); box-shadow:inset 0 -3px var(--neon) } .tile.lead dt { color:#cfe4fa } .tile.lead dd:not(.delta) { font-size:88px; line-height:.98 }
 .tile .delta { font:500 15px/1.4 'Saira Variable',sans-serif; background:none; color:var(--muted) } .tile .delta.good { color:var(--good) } .tile .delta.bad { color:#ff9582 }
-section>.row { margin-bottom:14px }
+section>.row { margin-bottom:14px } section>.keyfind { margin-top:36px } td .row.start { margin-top:0 }
 .streak { display:flex; align-items:center; gap:4px; flex-wrap:wrap; color:var(--muted) } .streak span { margin-right:8px }
 .streak i { font:700 17px/28px var(--head); width:26px; text-align:center; color:#00140c; background:#93abc4; clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%) } .streak .win { background:var(--good) } .streak .loss { background:#5b1f17; color:#ffc3b8 }
 .trend { background:linear-gradient(180deg,#071831,#03080f); padding:18px; clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%) } .trend figcaption output { margin-right:14px }
