@@ -1,4 +1,5 @@
 import { place } from './order'
+import { MARK, NAME } from './logo'
 import { Match, MODES } from './types'
 import { fmt, meIn, ratio } from './stats'
 import { bestMap, seriesOpponent, seriesScore, winPct } from './insights'
@@ -6,13 +7,13 @@ import { bareName } from './types'
 import { bestMetrics } from './bests'
 
 const W = 1200, H = 675
-const head = (px: number, w = 700) => `${w} ${px}px "Saira Condensed"`, body = (px: number, w = 400) => `${w} ${px}px "Saira Variable"`, bebas = (px: number) => `400 ${px}px "Bebas Neue"`
+const head = (px: number, w = 700) => `${w} ${px}px "Saira Condensed"`, body = (px: number, w = 400) => `${w} ${px}px "Saira Variable"`
 
 /** The background, logo and drawing tools every picture shares. */
 async function begin(corner: string) {
   const logo = new Image()
   logo.src = '/logo.webp'
-  await Promise.all([logo.decode(), ...[head(40), head(40, 600), body(20), bebas(40)].map(f => document.fonts.load(f))])
+  await Promise.all([logo.decode(), ...[head(40), head(40, 600), body(20)].map(f => document.fonts.load(f))])
   const canvas = document.createElement('canvas')
   canvas.width = W; canvas.height = H
   const c = canvas.getContext('2d')!
@@ -24,10 +25,9 @@ async function begin(corner: string) {
 
   c.fillStyle = '#05090f'; c.fillRect(0, 0, W, H)
 
-  // Name of the app, cut on the diagonal like the logo in the header.
-  const cut = (dx: number, fill: string | CanvasGradient, pts: number[][]) => { c.save(); poly(pts); c.clip(); text('STAT FIEND', 56 + dx, 104, bebas(66), fill); c.restore() }
-  const blue = c.createLinearGradient(56, 0, 290, 0); blue.addColorStop(0, '#19b9ff'); blue.addColorStop(1, '#2f7dff')
-  cut(0, '#fff', [[40, 40], [320, 40], [320, 74], [40, 86]]); cut(2, blue, [[40, 89], [320, 77], [320, 120], [40, 120]])
+  // The Stat Fiend logo, same shapes as the header.
+  const shape = (d: string, fill: string | CanvasGradient) => { c.save(); c.translate(56, 40); c.scale(0.58, 0.58); c.fillStyle = fill; c.fill(new Path2D(d)); c.restore() }
+  shape(MARK[0] + NAME[0], '#fff'); shape(MARK[1] + NAME[1], '#3d9bff')
   text('by', 58, 142, body(20), '#9db1c6'); c.drawImage(logo, 86, 112, 84, 46)
   text(corner, W - 56, 92, body(23), '#9db1c6', 'right')
   const title = (name: string, line1: string, line2: string | null) => {

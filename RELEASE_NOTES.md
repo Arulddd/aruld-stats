@@ -3,6 +3,5 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Best of five series are put in the right order: Hardpoint, Search, Hijack, Search, Hardpoint. The time on each screenshot shows which Hardpoint and Search came first.
-- If the times don't show it, open the series and swap them with one click.
-- Maps are numbered in each series, on share pictures, and while you check them.
+- New logo: a bar chart in a screenshot frame, with the name cut through the middle. It's in the app, on the welcome screen and on share pictures.
+- The app has a new icon to match. Your desktop, Start menu and taskbar shortcuts change by themselves the next time you open the app.

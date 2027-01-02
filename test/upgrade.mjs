@@ -21,5 +21,10 @@ for (const time of [1, 2]) {
   console.log(`ok: ${old} to ${version}, open ${time}, window buttons built in: ${await page.evaluate(() => !!navigator.windowControlsOverlay?.visible)}, asks to reopen: ${await page.locator('text=One more step').count() > 0}`)
   if (time === 2) { assert.equal(await page.evaluate(() => navigator.windowControlsOverlay.visible), true); assert.equal(await page.locator('text=One more step').count(), 0) }
   if (time === 2 && process.platform === 'win32') { assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()), true); console.log('ok: opens maximised') }
+  // The installer's desktop shortcut should now use the icon that came with the update.
+  if (time === 2 && process.platform === 'win32') {
+    const icon = await app.evaluate(({ app, shell }) => shell.readShortcutLink(app.getPath('desktop') + '\\Stat Fiend.lnk').icon)
+    assert.match(icon, /app-icon\.ico$/i); assert.ok(readFileSync(icon).equals(readFileSync(path.join(root, 'desktop', 'app-icon.ico')))); console.log('ok: shortcut has the new icon')
+  }
   await app.close()
 }

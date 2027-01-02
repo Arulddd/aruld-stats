@@ -44,6 +44,20 @@ async function startNewest() {
   throw last
 }
 
+/** Shortcuts made by the installer show the icon inside the program, which an update can't change. This points them at the icon file, which it can.
+ *  A shortcut someone has given their own icon is left alone. */
+function refreshShortcuts() {
+  if (process.platform !== 'win32' || !app.isPackaged) return
+  const icon = path.join(__dirname, 'app-icon.ico'), data = app.getPath('appData')
+  for (const dir of [app.getPath('desktop'), path.join(data, 'Microsoft/Windows/Start Menu/Programs'), path.join(data, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar')]) {
+    const file = path.join(dir, 'Stat Fiend.lnk')
+    try {
+      const link = shell.readShortcutLink(file)
+      if (link.target.toLowerCase() === process.execPath.toLowerCase() && (!link.icon || link.icon.toLowerCase() === process.execPath.toLowerCase())) shell.writeShortcutLink(file, 'update', { ...link, icon, iconIndex: 0 })
+    } catch {} // no shortcut there
+  }
+}
+
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.setAppUserModelId('uk.aruld.statfiend')
@@ -77,7 +91,7 @@ else {
         return {}
       })
       win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#cfe0ee', height: 36 }, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
-      win.once('ready-to-show', () => { win.maximize(); win.show() })
+      win.once('ready-to-show', () => { win.maximize(); win.show(); refreshShortcuts() })
       win.on('page-title-updated', e => e.preventDefault())
       win.webContents.setWindowOpenHandler(({ url: to }) => {
         // The Buy button opens Stat Fiend's own website in the browser. Nothing else can open a window.

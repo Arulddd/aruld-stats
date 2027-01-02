@@ -63,11 +63,12 @@ body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:n
   background:linear-gradient(116deg,transparent 12%,#0a3f9a33 12.1%,transparent 21%),linear-gradient(116deg,transparent 71%,#0a5cff26 71.1%,transparent 84%),linear-gradient(64deg,transparent 80%,#0a3f9a2b 80.1%,transparent 90%) }
 .top { padding-top:10px; padding-bottom:6px }
 .brand { display:grid; justify-items:start; gap:3px; margin:6px 22px 6px 0; color:var(--ink); line-height:1 }
-.brand strong { position:relative; font:400 42px/.9 'Bebas Neue',var(--head); letter-spacing:.02em; white-space:nowrap }
-.brand strong span:first-child { display:block; clip-path:polygon(0 0,100% 0,100% 36%,0 56%) }
-.brand strong span+span { position:absolute; inset:0; left:.03em; clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%); background:linear-gradient(100deg,var(--neon),#2f7dff); -webkit-background-clip:text; background-clip:text; color:transparent }
+
+
+
+.logo { display:block; height:32px; width:auto } .logo path:last-child { fill:var(--neon) } .logo path { fill:currentColor } .brand.large .logo { height:auto; width:min(430px,100vw - 120px) }
 .brand small { display:flex; align-items:center; gap:6px; font-size:14px } .brand img { height:26px; width:auto }
-.brand.large { gap:8px; margin:0 0 30px } .brand.large strong { font-size:84px } .brand.large small { font-size:19px; gap:8px } .brand.large img { height:40px }
+.brand.large { gap:8px; margin:0 0 30px } .brand.large small { font-size:19px; gap:8px } .brand.large img { height:40px }
 .tab { font:600 21px/1 var(--head); min-height:48px } .tab[aria-current] { box-shadow:none; position:relative }
 .tab[aria-current]::after { content:""; position:absolute; left:8px; right:8px; bottom:2px; height:4px; background:linear-gradient(90deg,var(--deep),var(--neon)); clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%); }
 h1 { font-size:48px } h2 { font-size:30px }
