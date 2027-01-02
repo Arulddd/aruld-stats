@@ -49,8 +49,8 @@ async function startNewest() {
  *  A shortcut someone has given their own icon is left alone. */
 function refreshShortcuts() {
   if (process.platform !== 'win32' || !app.isPackaged) return
-  const icon = path.join(__dirname, 'stat-fiend-icon.ico'), data = app.getPath('appData')
-  const ours = p => p.toLowerCase() === process.execPath.toLowerCase(), old = ['app-icon.ico', 'stat-fiend.ico'].map(f => path.join(__dirname, f).toLowerCase())
+  const icon = path.join(__dirname, 'stat-fiend.ico'), data = app.getPath('appData')
+  const ours = p => p.toLowerCase() === process.execPath.toLowerCase(), old = ['app-icon.ico', 'stat-fiend-icon.ico'].map(f => path.join(__dirname, f).toLowerCase())
   let changed = false
   for (const dir of [app.getPath('desktop'), path.join(data, 'Microsoft/Windows/Start Menu/Programs'), path.join(data, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar')]) {
     let names = []
@@ -96,9 +96,9 @@ else {
         app.relaunch(); app.quit()
         return {}
       })
-      win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#cfe0ee', height: 36 }, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'stat-fiend-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
+      win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#cfe0ee', height: 36 }, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'stat-fiend.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
       // Pinning the open window to the taskbar uses these, not the icon inside the program.
-      if (process.platform === 'win32' && app.isPackaged) win.setAppDetails({ appId: APP_ID, appIconPath: path.join(__dirname, 'stat-fiend-icon.ico'), appIconIndex: 0, relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'Stat Fiend' })
+      if (process.platform === 'win32' && app.isPackaged) win.setAppDetails({ appId: APP_ID, appIconPath: path.join(__dirname, 'stat-fiend.ico'), appIconIndex: 0, relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'Stat Fiend' })
       win.once('ready-to-show', () => { win.maximize(); win.show(); refreshShortcuts() })
       win.on('page-title-updated', e => e.preventDefault())
       win.webContents.setWindowOpenHandler(({ url: to }) => {

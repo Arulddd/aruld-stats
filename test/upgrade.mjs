@@ -24,7 +24,7 @@ for (const time of [1, 2]) {
   // The installer's desktop shortcut should now use the icon that came with the update.
   if (time === 2 && process.platform === 'win32') {
     const icon = await app.evaluate(({ app, shell }) => shell.readShortcutLink(app.getPath('desktop') + '\\Stat Fiend.lnk').icon)
-    assert.match(icon, /stat-fiend-icon\.ico$/i); assert.ok(readFileSync(icon).equals(readFileSync(path.join(root, 'desktop', 'stat-fiend-icon.ico')))); console.log('ok: shortcut has the new icon')
+    assert.match(icon, /stat-fiend\.ico$/i); assert.ok(readFileSync(icon).equals(readFileSync(path.join(root, 'desktop', 'stat-fiend.ico')))); console.log('ok: shortcut has the new icon')
   }
   // A taskbar pin made before the update still points at the icon inside the program. Opening the app should fix it.
   if (time === 1 && process.platform === 'win32') {
@@ -33,7 +33,7 @@ for (const time of [1, 2]) {
     assert.equal(await app.evaluate(({ shell }, [file, target]) => shell.writeShortcutLink(file, 'create', { target }), [path.join(dir, 'Stat Fiend (2).lnk'), exe]), true)
   }
   if (time === 2 && process.platform === 'win32') {
-    assert.match(await app.evaluate(({ app, shell }) => shell.readShortcutLink(app.getPath('appData') + '\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\Stat Fiend (2).lnk').icon), /stat-fiend-icon\.ico$/i); console.log('ok: taskbar pin has the new icon')
+    assert.match(await app.evaluate(({ app, shell }) => shell.readShortcutLink(app.getPath('appData') + '\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\Stat Fiend (2).lnk').icon), /stat-fiend\.ico$/i); console.log('ok: taskbar pin has the new icon')
   }
   await app.close()
 }

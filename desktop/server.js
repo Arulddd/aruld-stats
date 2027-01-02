@@ -12,7 +12,7 @@ function updateWindow() {
   if (path.basename(path.dirname(dir)) !== 'versions') return false
   const from = path.join(dir, 'desktop'), to = path.resolve(dir, '..', '..', 'desktop')
   try {
-    const changed = ['stat-fiend-icon.ico', 'preload.js', 'updates.js', 'main.js'].filter(f => !fs.existsSync(path.join(to, f)) || !fs.readFileSync(path.join(from, f)).equals(fs.readFileSync(path.join(to, f))))
+    const changed = ['stat-fiend.ico', 'preload.js', 'updates.js', 'main.js'].filter(f => !fs.existsSync(path.join(to, f)) || !fs.readFileSync(path.join(from, f)).equals(fs.readFileSync(path.join(to, f))))
     for (const f of changed) fs.copyFileSync(path.join(from, f), path.join(to, f + '.new')) // all copied before any is swapped in
     for (const f of changed) fs.renameSync(path.join(to, f + '.new'), path.join(to, f))
     return changed.length > 0
