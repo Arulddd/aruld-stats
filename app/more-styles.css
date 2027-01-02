@@ -202,5 +202,5 @@ html[data-style=clean] .top .logo { height:25px }
 html[data-style=newspaper] .top .logo { grid-column:2; grid-row:1; height:52px }
 @media (min-width:1200px) { html[data-style=gothic] .top .logo { height:44px } }
 @media (max-width:760px) { html[data-style=newspaper] .top .logo { height:32px } }
-/* In light mode the welcome logo sits on a dark box, so it needs the brighter blue. */
-html[data-mode=light] .welcome .brand.large { --neon:#3d9bff }
+/* The logo's own blue, the same one as the filled boxes. The other styles colour the logo their own way, apart from the welcome screen's dark box in light mode. */
+html[data-style=original] .logo path:last-child,html[data-mode=light] .welcome .logo path:last-child { fill:#0b52cc }

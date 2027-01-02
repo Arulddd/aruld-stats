@@ -27,7 +27,7 @@ async function begin(corner: string) {
 
   // The Stat Fiend logo, same shapes as the header.
   const shape = (d: string, fill: string | CanvasGradient) => { c.save(); c.translate(56, 40); c.scale(0.58, 0.58); c.fillStyle = fill; c.fill(new Path2D(d)); c.restore() }
-  shape(MARK[0] + NAME[0], '#fff'); shape(MARK[1] + NAME[1], '#3d9bff')
+  shape(MARK[0] + NAME[0], '#fff'); shape(MARK[1] + NAME[1], '#0b52cc')
   text('by', 58, 142, body(20), '#9db1c6'); c.drawImage(logo, 86, 112, 84, 46)
   text(corner, W - 56, 92, body(23), '#9db1c6', 'right')
   const title = (name: string, line1: string, line2: string | null) => {
