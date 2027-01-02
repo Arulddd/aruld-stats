@@ -1,12 +1,13 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron')
 const { fork } = require('node:child_process')
 const path = require('node:path')
-const { existsSync } = require('node:fs')
+const { existsSync, readdirSync } = require('node:fs')
 const updates = require('./updates')
 
 const modules = path.join(__dirname, '..', 'node_modules')
 // A copy made for one player already knows their name. Otherwise the app asks.
 const { player = '' } = require('../edition.json')
+const APP_ID = 'uk.aruld.statfiend'
 let win, server, running, quitting = false
 
 function start(v) {
@@ -49,18 +50,20 @@ async function startNewest() {
 function refreshShortcuts() {
   if (process.platform !== 'win32' || !app.isPackaged) return
   const icon = path.join(__dirname, 'app-icon.ico'), data = app.getPath('appData')
+  const ours = p => p.toLowerCase() === process.execPath.toLowerCase()
   for (const dir of [app.getPath('desktop'), path.join(data, 'Microsoft/Windows/Start Menu/Programs'), path.join(data, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar')]) {
-    const file = path.join(dir, 'Stat Fiend.lnk')
-    try {
+    let names = []
+    try { names = readdirSync(dir).filter(n => /^Stat Fiend.*\.lnk$/i.test(n)) } catch {} // nothing has ever been pinned
+    for (const file of names.map(n => path.join(dir, n))) try {
       const link = shell.readShortcutLink(file)
-      if (link.target.toLowerCase() === process.execPath.toLowerCase() && (!link.icon || link.icon.toLowerCase() === process.execPath.toLowerCase())) shell.writeShortcutLink(file, 'update', { ...link, icon, iconIndex: 0 })
-    } catch {} // no shortcut there
+      if (ours(link.target) && (!link.icon || ours(link.icon))) shell.writeShortcutLink(file, 'update', { ...link, icon, iconIndex: 0 })
+    } catch {} // not one we can read
   }
 }
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
-  app.setAppUserModelId('uk.aruld.statfiend')
+  app.setAppUserModelId(APP_ID)
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } })
   app.on('before-quit', () => { quitting = true; server?.kill() })
   app.on('window-all-closed', () => app.quit())
@@ -91,6 +94,8 @@ else {
         return {}
       })
       win = new BrowserWindow({ width: 1280, height: 900, minWidth: 420, minHeight: 500, show: false, titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#cfe0ee', height: 36 }, title: 'Stat Fiend', backgroundColor: '#000000', icon: path.join(__dirname, 'app-icon.ico'), webPreferences: { spellcheck: false, preload: path.join(__dirname, 'preload.js') } })
+      // Pinning the open window to the taskbar uses these, not the icon inside the program.
+      if (process.platform === 'win32' && app.isPackaged) win.setAppDetails({ appId: APP_ID, appIconPath: path.join(__dirname, 'app-icon.ico'), appIconIndex: 0, relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'Stat Fiend' })
       win.once('ready-to-show', () => { win.maximize(); win.show(); refreshShortcuts() })
       win.on('page-title-updated', e => e.preventDefault())
       win.webContents.setWindowOpenHandler(({ url: to }) => {
