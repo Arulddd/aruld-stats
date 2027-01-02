@@ -4,6 +4,7 @@ import { Match, Mode, MODES, MODE_KEYS, Player, Side, StatKey, blankPlayer } fro
 import { toTop } from './Titlebar'
 import { guessOpponent, opponents as teamsPlayed } from '@/lib/insights'
 import { suggestResult, toMatch } from '@/lib/reading'
+import { numberOf, takenAt } from '@/lib/order'
 import { HowTo, ShotsFolder } from './Shots'
 import type { Found, ShotsApi } from './useShots'
 
@@ -13,6 +14,9 @@ function blankMatch(myName: string): Match {
   players[0].name = myName; players[0].is_me = true
   return { played_on: localDate(new Date()), mode: 'hardpoint', map: null, match_type: 'league', opponent: null, score_us: 0, score_them: 0, result: 'draw', notes: null, players }
 }
+
+const taken = (f: File) => takenAt(f.name, f.lastModified).getTime()
+const byTaken = (a: File, b: File) => taken(a) - taken(b) || a.name.localeCompare(b.name, undefined, { numeric: true })
 
 type Item = { shot?: string; key: number; file: File; url: string; state: 'waiting' | 'ready' | 'failed'; match?: Match; warnings: string[]; error?: string }
 type Last = Pick<Match, 'played_on' | 'opponent' | 'match_type'>
@@ -25,7 +29,8 @@ export async function readShot(file: File, myName: string) {
   const res = await fetch('/api/read', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file }).catch(() => { throw new Error('The app has stopped. Close it and open it again.') })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw Object.assign(new Error(body.error ?? 'The screenshot couldn’t be read. Skip it, or enter it by hand.'), { status: res.status })
-  return toMatch(body.reading, localDate(new Date(file.lastModified || Date.now())), myName)
+  const t = takenAt(file.name, file.lastModified), out = toMatch(body.reading, localDate(t), myName)
+  return { ...out, match: { ...out.match, taken_at: t.toISOString() } }
 }
 
 type AddProps = { active: boolean; existing: Match[]; myName: string; onQueue: (left: number, byHand: boolean) => void; shots: ShotsApi; incoming: Found[]; onTaken: () => void; onAddShots: (list: Found[]) => void; onSaved: (m: Match, more: boolean) => Promise<void>; onDone: () => void }
@@ -35,7 +40,7 @@ export default function AddMatch({ active, existing, myName, onQueue, onSaved, o
   const picker = useRef<HTMLInputElement>(null), next = useRef(0), reading = useRef(false)
 
   const add = useCallback((list: Iterable<File>) => {
-    const files = [...list].sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name))
+    const files = [...list].sort(byTaken)
     if (!files.length) return
     setTotal(t => t + files.length)
     setItems(old => [...old, ...files.map((file): Item => ({ key: next.current++, file, url: URL.createObjectURL(file), state: 'waiting', warnings: [] }))])
@@ -45,7 +50,7 @@ export default function AddMatch({ active, existing, myName, onQueue, onSaved, o
   useEffect(() => {
     if (!incoming.length) return
     setTotal(t => t + incoming.length)
-    setItems(old => [...old, ...incoming.map((f): Item => ({ key: next.current++, file: f.file, url: URL.createObjectURL(f.file), shot: f.id, state: f.match ? 'ready' : 'waiting', match: f.match, warnings: f.warnings ?? [] }))])
+    setItems(old => [...old, ...[...incoming].sort((a, b) => byTaken(a.file, b.file)).map((f): Item => ({ key: next.current++, file: f.file, url: URL.createObjectURL(f.file), shot: f.id, state: f.match ? 'ready' : 'waiting', match: f.match, warnings: f.warnings ?? [] }))])
     onTaken()
   }, [incoming, onTaken])
 
@@ -100,12 +105,12 @@ export default function AddMatch({ active, existing, myName, onQueue, onSaved, o
     <div className="drop"><img src={item.url} alt="Your screenshot" />
       {item.state === 'waiting' ? <p role="status">Reading the scoreboard…</p> : <>
         <p className="alert" role="alert">{item.error}</p>
-        <button className="primary" onClick={() => setItems(old => old.map((i, n) => (n ? i : { ...i, state: 'ready', match: { ...blankMatch(myName), played_on: localDate(new Date(i.file.lastModified || Date.now())) } })))}>Enter by hand</button>
+        <button className="primary" onClick={() => setItems(old => old.map((i, n) => (n ? i : { ...i, state: 'ready', match: { ...blankMatch(myName), played_on: localDate(new Date(taken(i.file))), taken_at: new Date(taken(i.file)).toISOString() } })))}>Enter by hand</button>
         <button className="quiet" onClick={drop}>{many ? 'Skip this one' : 'Try another'}</button></>}
     </div>
   </>
   const same = last && last.played_on === item.match!.played_on
-  return <Review key={item.key} title={title} progress={progress} shot={item.url} existing={existing} myName={myName} onSaved={saved} onCancel={drop} cancel={many ? 'Skip this one' : 'Cancel'}
+  return <Review key={item.key} title={title} near={[...existing, ...items.slice(1).flatMap(i => i.match ?? [])]} progress={progress} shot={item.url} existing={existing} myName={myName} onSaved={saved} onCancel={drop} cancel={many ? 'Skip this one' : 'Cancel'}
     save={items.length > 1 ? 'Save and next' : undefined}
     match={same ? { ...item.match!, opponent: last.opponent, match_type: last.match_type } : item.match!}
     warnings={same && last.opponent ? [...item.warnings, `Opponent copied from your last match: ${last.opponent}. Change it if this was a different team.`] : item.warnings} />
@@ -115,8 +120,8 @@ export function EditMatch({ match, existing, myName, onSaved, onCancel }: { matc
   return <Review title="Edit match" match={match} existing={existing} myName={myName} onSaved={async () => onSaved()} onCancel={onCancel} cancel="Cancel" />
 }
 
-type Props = { title: string; match: Match; existing: Match[]; myName: string; onSaved: (m: Match) => Promise<void>; onCancel: () => void; cancel: string; save?: string; shot?: string; warnings?: string[]; progress?: React.ReactNode }
-function Review({ title, match, existing, myName, onSaved, onCancel, cancel, save: saveLabel = 'Save match', shot, warnings = [], progress }: Props) {
+type Props = { title: string; match: Match; existing: Match[]; /** Saved maps and the ones still waiting, to work out which map of the series this is. */ near?: Match[]; myName: string; onSaved: (m: Match) => Promise<void>; onCancel: () => void; cancel: string; save?: string; shot?: string; warnings?: string[]; progress?: React.ReactNode }
+function Review({ title, match, existing, near = existing, myName, onSaved, onCancel, cancel, save: saveLabel = 'Save match', shot, warnings = [], progress }: Props) {
   const [m, setM] = useState<Match>(match)
   const [error, setError] = useState(''), [busy, setBusy] = useState(false)
   useEffect(toTop, [])
@@ -127,6 +132,7 @@ function Review({ title, match, existing, myName, onSaved, onCancel, cancel, sav
   const cols: { key: StatKey; label: string }[] = [{ key: 'score', label: 'Score' }, { key: 'kills', label: 'Kills' }, ...MODES[m.mode].columns, { key: 'eliminations', label: 'Elims' }, { key: 'deaths', label: 'Deaths' }]
   const wholeNumber = (s: string) => { const d = s.replace(/\D/g, '').slice(0, 6); return d === '' ? null : Number(d) }
   const twin = existing.find(x => x.id !== m.id && sameMatch(x, m))
+  const number = numberOf(m, near)
   const maps = [...new Set(existing.map(x => x.map).filter(Boolean))] as string[], opponents = teamsPlayed(existing).map(t => t.name)
   const guess = m.opponent?.trim() ? null : guessOpponent(m, existing), chips = m.opponent?.trim() ? [] : [...(guess ? [guess] : []), ...opponents.filter(o => o !== guess)].slice(0, 5)
 
@@ -156,6 +162,7 @@ function Review({ title, match, existing, myName, onSaved, onCancel, cancel, sav
   return <>
     <h1>{title}</h1>{progress}
     {shot && <img className="shot" src={shot} alt="The screenshot being checked" />}
+    {number && <p className="mapof"><b>Map {number}</b> of this series</p>}
     {warnings.length > 0 && <ul className="notes">{warnings.map(w => <li key={w}>{w}</li>)}</ul>}
     {twin && <p className="alert">This looks like a match you’ve already saved. Check before saving it twice.</p>}
     <div className="fields">

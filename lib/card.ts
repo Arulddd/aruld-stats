@@ -1,3 +1,4 @@
+import { place } from './order'
 import { Match, MODES } from './types'
 import { fmt, meIn, ratio } from './stats'
 import { bestMap, seriesOpponent, seriesScore, winPct } from './insights'
@@ -74,7 +75,7 @@ export async function drawSeries(ms: Match[]): Promise<Blob> {
   d.title(bareName(mine[0].name), who ? 'Series against ' + who : 'Series', `${kills(mine)} kills${kd == null ? '' : `, ${fmt(kd, 2)} K/D`} over ${ms.length} maps`)
   d.score(us, them, us > them ? 'win' : us < them ? 'loss' : 'draw')
   // Seven maps is the most that stays readable. A longer night shows its last seven.
-  d.tiles(ms.slice(-7).map(m => ({ label: m.map ?? MODES[m.mode].label, value: `${m.score_us}-${m.score_them}`, note: `${{ win: 'Won', loss: 'Lost', draw: 'Drew' }[m.result]}, ${meIn(m)?.kills ?? '–'} kills`, bright: m.result === 'win' })))
+  d.tiles(place(ms).maps.slice(-7).map(({ match: m, n }) => ({ label: `${n}. ${m.map ?? MODES[m.mode].label}`, value: `${m.score_us}-${m.score_them}`, note: `${{ win: 'Won', loss: 'Lost', draw: 'Drew' }[m.result]}, ${meIn(m)?.kills ?? '–'} kills`, bright: m.result === 'win' })))
   return d.done()
 }
 

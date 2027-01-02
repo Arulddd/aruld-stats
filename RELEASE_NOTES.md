@@ -3,6 +3,6 @@ Download **Stat-Fiend-Setup.exe** and double-click it. Windows may show a blue w
 Already have Stat Fiend? It offers updates by itself.
 
 New in this version:
-- Find my screenshots for me. Choose your screenshots folder once on Add matches. When you open the app after playing, your new scoreboards are ready to add.
-- A short guide on Add matches shows how it all works.
-- Close the app and open it again after this update, so you can choose your folder.
+- Best of five series are put in the right order: Hardpoint, Search, Hijack, Search, Hardpoint. The time on each screenshot shows which Hardpoint and Search came first.
+- If the times don't show it, open the series and swap them with one click.
+- Maps are numbered in each series, on share pictures, and while you check them.

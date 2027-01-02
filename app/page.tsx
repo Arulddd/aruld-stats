@@ -1,7 +1,8 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { Match, MODES } from '@/lib/types'
-import { byDate, fmt } from '@/lib/stats'
+import { fmt } from '@/lib/stats'
+import { inOrder } from '@/lib/order'
 import { toTop } from '@/components/Titlebar'
 import Brand from '@/components/Brand'
 import AddMatch, { EditMatch } from '@/components/AddMatch'
@@ -58,7 +59,7 @@ export default function Page() {
     const res = await fetch('/api/matches').catch(() => null), data = await res?.json().catch(() => null)
     if (!res?.ok || !Array.isArray(data)) return setError(data?.error ?? 'The app has stopped. Close it and open it again.')
     setError('')
-    setMatches((data as Match[]).map(m => ({ ...m, players: [...m.players].sort((a, b) => a.position - b.position) })).sort(byDate))
+    setMatches(inOrder((data as Match[]).map(m => ({ ...m, players: [...m.players].sort((a, b) => a.position - b.position) }))))
   }, [])
   const own = matches?.filter(m => !m.shared)
   // Changes whenever something my teammates should see changes.
@@ -89,6 +90,11 @@ export default function Page() {
     setBatch(b => ({ list: b.open ? [...b.list, m] : [m], open: more }))
     await Promise.all([load(), licence.load()])
     if (!more) go('matches')
+  }
+  const reorder = async (slots: Record<string, number>) => {
+    const res = await fetch('/api/matches', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slots }) }).catch(() => null)
+    if (!res?.ok) setError('The order wasn’t saved. Close the app, open it again and retry.')
+    else await load()
   }
   const remove = async (m: Match) => {
     const res = await fetch('/api/matches?id=' + encodeURIComponent(m.id!), { method: 'DELETE' }).catch(() => null)
@@ -136,7 +142,7 @@ export default function Page() {
         : !matches ? !error && <p className="muted">Loading your matches…</p>
         : !matches.length ? <section className="empty"><h1>No matches yet</h1><p>Upload a scoreboard and your form starts here.</p><button className="primary" onClick={() => go('add')}>Add matches</button></section>
         : tab === 'form' ? <Form matches={matches} goals={extras.goals} onGoals={() => go('goals')} />
-        : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('matches') }} onDelete={remove} />
+        : tab === 'matches' ? <Matches matches={matches} onEdit={m => { setEditing(m); setTab('matches') }} onDelete={remove} onOrder={reorder} />
         : tab === 'prep' ? <Prep matches={matches} extras={extras} />
         : tab === 'goals' ? <Goals matches={matches} extras={extras} />
         : tab === 'week' ? <Week matches={matches} />

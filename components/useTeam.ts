@@ -2,11 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Match } from '@/lib/types'
 import type { TeamState } from '@/lib/sync'
-import { byDate } from '@/lib/stats'
+import { inOrder } from '@/lib/order'
 
 export type TeamData = TeamState & { matches: Match[] }
 export type TeamApi = { data: TeamData | null; busy: boolean; error: string; act: (action: 'create' | 'join' | 'leave' | 'sync', code?: string) => Promise<boolean> }
-const tidy = (d: TeamData): TeamData => ({ ...d, matches: d.matches.map(m => ({ ...m, players: [...m.players].sort((a, b) => a.position - b.position) })).sort(byDate) })
+const tidy = (d: TeamData): TeamData => ({ ...d, matches: inOrder(d.matches.map(m => ({ ...m, players: [...m.players].sort((a, b) => a.position - b.position) }))) })
 
 /** Keeps the team up to date: when the app opens, when you come back to it, every ten minutes, and whenever your matches change. */
 export function useTeam(onChange: () => void, stamp: string): TeamApi {

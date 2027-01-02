@@ -23,6 +23,12 @@ export type Match = {
   result: 'win' | 'loss' | 'draw'
   notes: string | null
   created_at?: string
+  /** When the screenshot was taken, if it came from one. */
+  taken_at?: string
+  /** Which map of a best of five this is, if they said so themselves. */
+  slot?: number
+  /** Its place among all the maps. Worked out each time they're loaded, and never saved. */
+  seq?: number
   /** Set when a teammate added this map, to say who. It can't be edited here. */
   shared?: string
   players: Player[]

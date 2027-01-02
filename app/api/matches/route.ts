@@ -1,4 +1,4 @@
-import { all, clean, remove, save } from '@/lib/store'
+import { all, clean, remove, save, setSlots } from '@/lib/store'
 import { myMatches } from '@/lib/sync'
 import { countMap, needsRoom } from '@/lib/licence'
 import { failed, refuse } from '@/lib/guard'
@@ -18,6 +18,15 @@ export async function POST(req: Request) {
     const id = await save(match, old)
     if (!old) await countMap()
     return Response.json({ id })
+  } catch (e) { return failed(e) }
+}
+/** { slots: { id: map number } } puts a series in the right order. */
+export async function PUT(req: Request) {
+  const no = refuse(req); if (no) return no
+  try {
+    const { slots } = await req.json()
+    if (!slots || typeof slots !== 'object') throw new TypeError('Nothing to change.')
+    return Response.json(await setSlots(slots))
   } catch (e) { return failed(e) }
 }
 export async function DELETE(req: Request) {

@@ -7,13 +7,13 @@ import Scoreboard from './Scoreboard'
 import SeriesList from './Series'
 import ShareButton from './Share'
 
-export default function Matches({ matches, onEdit, onDelete }: { matches: Match[]; onEdit: (m: Match) => void; onDelete: (m: Match) => void }) {
+export default function Matches({ matches, onEdit, onDelete, onOrder }: { onOrder: (slots: Record<string, number>) => Promise<void>; matches: Match[]; onEdit: (m: Match) => void; onDelete: (m: Match) => void }) {
   const [confirming, setConfirming] = useState<string | null>(null)
   const [view, setView] = useState<'maps' | 'series'>('maps')
   return <>
     <h1>Matches</h1>
     <div className="seg views" role="group" aria-label="Show"><button aria-pressed={view === 'maps'} onClick={() => setView('maps')}>Maps</button><button aria-pressed={view === 'series'} onClick={() => setView('series')}>Series</button></div>
-    {view === 'series' ? <SeriesList matches={matches} /> : <div className="list">{[...matches].reverse().map(m => {
+    {view === 'series' ? <SeriesList matches={matches} onOrder={onOrder} /> : <div className="list">{[...matches].reverse().map(m => {
       const me = meIn(m), kd = me ? ratio([me], 'kills') : null
       return <details key={m.id} className={m.result}>
         <summary>

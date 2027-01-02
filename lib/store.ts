@@ -134,7 +134,8 @@ export function clean(x: any): Match {
   })
   if (players.filter(p => p.is_me).length !== 1) bad('Pick your row with the “Me” button first.')
   return { played_on: x.played_on, mode: x.mode, map: text(x.map, 60), match_type: x.match_type, opponent: text(x.opponent, 60),
-    score_us: x.score_us, score_them: x.score_them, result: x.result, notes: text(x.notes, 2000), players }
+    score_us: x.score_us, score_them: x.score_them, result: x.result, notes: text(x.notes, 2000), players,
+    ...(typeof x.taken_at === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x.taken_at) && !Number.isNaN(Date.parse(x.taken_at)) ? { taken_at: x.taken_at } : {}), ...(Number.isInteger(x.slot) && x.slot >= 1 && x.slot <= 5 ? { slot: x.slot } : {}) }
 }
 export const save = (m: Match, id?: string) => change(list => {
   if (!id) { const n = { ...m, id: randomUUID(), created_at: new Date().toISOString() }; return { list: [...list, n], out: n.id } }
@@ -142,4 +143,6 @@ export const save = (m: Match, id?: string) => change(list => {
   if (!old) throw new TypeError('That match no longer exists.')
   return { list: list.map(x => (x.id === id ? { ...m, id, created_at: old.created_at } : x)), out: id }
 })
+/** Saves which map of the series each one was. */
+export const setSlots = (slots: Record<string, unknown>) => change(list => ({ list: list.map(m => { const n = slots[m.id!]; return Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 5 ? { ...m, slot: n as number } : m }), out: true }))
 export const remove = (id: string) => change(list => ({ list: list.filter(x => x.id !== id), out: true }))

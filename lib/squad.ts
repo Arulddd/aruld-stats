@@ -54,7 +54,7 @@ export function groups(members: Member[]): Copy[][] {
 function fill(base: Match, copies: Copy[]): Match {
   const others = copies.filter(c => c.match !== base).map(c => ({ by: c.by, rows: new Map(pair(base.players, c.match.players)) }))
   const first = <K extends 'map' | 'opponent'>(k: K) => base[k] ?? copies.find(c => c.match[k])?.match[k] ?? null
-  return { ...base, map: first('map'), opponent: first('opponent'), players: base.players.map(p => {
+  return { ...base, taken_at: base.taken_at ?? copies.find(c => c.match.taken_at)?.match.taken_at, map: first('map'), opponent: first('opponent'), players: base.players.map(p => {
     const q = { ...p }
     for (const k of STAT_KEYS) q[k] ??= others.map(o => o.rows.get(p)?.[k]).find(v => v != null) ?? null
     const own = others.find(o => p.side === 'us' && closeName(o.by.name, p.name))?.rows.get(p)
