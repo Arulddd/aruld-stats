@@ -13,8 +13,8 @@ VIAddVersionKey FileDescription "Stat Fiend installer"
 VIAddVersionKey CompanyName "Aruld"
 VIAddVersionKey LegalCopyright "Aruld"
 VIAddVersionKey FileVersion "${VERSION}"
-!define MUI_ICON "app-icon.ico"
-!define MUI_UNICON "app-icon.ico"
+!define MUI_ICON "stat-fiend.ico"
+!define MUI_UNICON "stat-fiend.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Stat Fiend.exe"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
